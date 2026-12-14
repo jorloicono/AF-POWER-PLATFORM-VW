@@ -21,6 +21,11 @@
 
 ## D1.1 · Tour of the maker portals
 
+**Screens for this demo (tested, Spanish UI):**
+
+![make.powerapps.com home](images/D1.1_01_home.jpg)
+![Environment picker](images/D1.1_02_environment_picker.jpg)
+
 **Goal.** Before anyone builds anything, they know where things live: environments, apps, flows, data and connections.
 
 **Prepare.** Signed in to `make.powerapps.com` in the course environment, with one app and one flow already created so the lists are not empty. A second tab with `make.powerautomate.com`.
@@ -47,6 +52,11 @@ Say: "So, three things to remember from this tour: check the environment, know t
 ---
 
 ## D1.2 · Building a screen by hand
+
+**Screens for this demo (tested, Spanish UI):**
+
+![Screen built with containers](images/L1.2_03_request_screen_before_summary.jpg)
+![Summary screen in preview](images/L1.2_04_summary_preview.jpg)
 
 **Goal.** Show how a screen is built from containers and controls, and the central idea of Power Fx: formulas recalculate by themselves.
 
@@ -79,6 +89,11 @@ Say: "In the lab you will build this screen, a second screen with a summary, nav
 
 ## D2.1 · Gallery and form built by hand
 
+**Screens for this demo (tested, Spanish UI):**
+
+![Gallery on Excel](images/L2.1_02_gallery.jpg)
+![Unlocked date card](images/L2.1_03_date_card_fixed.jpg)
+
 **Goal.** Connect an Excel table and build the list–form pattern by hand, so they understand Items, Selected, Item and SubmitForm.
 
 **Prepare.** `VacationRequests_demo.xlsx` in your OneDrive, closed in Excel. A blank phone app already created. Your own e-mail in two or three rows of the Requester column, so the filtered gallery is not empty.
@@ -110,6 +125,11 @@ Say: "In the lab you build this same app, with date pickers and a delete button,
 
 ## D2.2 · Filters, LookUp and containers
 
+**Screens for this demo (tested, Spanish UI):**
+
+![With / As / LookUp gallery](images/L2.2_02_gallery_lookup_policy.jpg)
+![ForAll + Patch on a collection](images/L2.2_03_approve_selected_totals.jpg)
+
 **Goal.** Show how to combine filters, read from a second table with LookUp, calculate totals, and make the screen responsive.
 
 **Prepare.** A tablet app with Scale to fit off, connected to `Expenses` and `Categories`, with the root, filter and list containers already in place (Parts 2–3 of L2.2) so you start directly with formulas. A drop-down for category, one for status and the gallery already inserted.
@@ -119,11 +139,11 @@ Show: the gallery Items with `With`, the two `Filter` conditions with "All", and
 Say: "Users rarely filter by one thing. They want this category, this status, and a word in the description. The trick for 'All' is this: the condition is true if the drop-down says All, or if the column matches. The double bar means 'or'. And I use With to give a name, base, to the filtered table, so the rest of the formula is readable. Long formulas are fine if you can read them; write them in lines, like this."
 
 **2 · LookUp against a second table (4 min)**
-Show: in the template, a label with `If(Value(ThisItem.Amount) > LookUp(Categories, Category = ThisItem.Category, Value(MaxAmount)), "Above limit", "Within policy")`, coloured red or green.
+Show: in the template, a label with `If(Value(ThisItem.Amount, "en-US") > LookUp(Categories, Category = ThisItem.Category, Value(MaxAmount, "en-US")), "Above limit", "Within policy")`, coloured red or green.
 Say: "Each category has a maximum amount in another table. LookUp goes to that table and brings back one value, the limit for this expense's category. Filter returns many rows, LookUp returns one. Now every expense tells us whether it is above the policy. And if I want a toggle that shows only the ones above the limit, I need the same LookUp inside the Filter, and there I use As to give a name to the expense. Otherwise, inside the LookUp, 'Category' would be ambiguous: is it the category of the expense or of the category table?"
 
 **3 · Totals (2 min)**
-Show: label with `CountRows(galExpenses.AllItems) & " claims · " & Text(Sum(galExpenses.AllItems, Value(Amount)), "#,##0.00 €")`. Change a filter.
+Show: label with `CountRows(galExpenses.AllItems) & " claims · " & Text(Sum(galExpenses.AllItems, Value(Amount, "en-US")), "#,##0.00 €")`. Change a filter.
 Say: "Totals are one formula over the gallery's AllItems. Change a filter and the total follows, for the same reason the days followed the dates on Wednesday."
 
 **4 · Responsive in front of them (4 min)**
@@ -136,6 +156,12 @@ Say: "In the lab you will also build a review basket with a collection, which is
 ---
 
 ## D3.1 · Anatomy of a flow and its run history
+
+**Screens for this demo (tested, Spanish UI):**
+
+![Power Automate home](images/D3.1_01_pa_home.jpg)
+![Three ways to create a flow](images/L3.1_01_create_three_types.jpg)
+![Run history: inputs and outputs of a step](images/L3.2_04_run_loop_amount.jpg)
 
 **Goal.** First contact with Power Automate after the break: trigger, actions, dynamic content, a first expression, testing, and reading the run history.
 
@@ -166,6 +192,11 @@ Say: "In the lab you complete this flow with a condition, a log in Excel and a m
 ---
 
 ## D3.2 · Expressions without fear
+
+**Screens for this demo (tested, Spanish UI):**
+
+![Filter array, advanced mode](images/L3.2_03_filter_array_find_category.jpg)
+![Expressions evaluated in the run](images/L3.2_06_run_html_table.jpg)
 
 **Goal.** Show a scheduled flow with a filtered list, variables, a loop and how to read each iteration.
 
