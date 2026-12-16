@@ -8,10 +8,11 @@
 |---|---|---|
 | L1.1 First app generated from Excel | Tested | The generator now builds **one** screen (`MainScreen1`, `RecordsGallery1`, `Form1`). Lab rewritten for it. `Value(x, "en-US")` needed for amounts. |
 | L1.2 Canvas app from scratch | Mostly tested | Containers, drop-down, date pickers, `DateDiff`, validation with `Color`/`DisplayMode`, navigation and cross-screen references work. Not tested: toggle, *Add picture*, info pop-up. |
-| L2.1 Vacation requests on Excel | Mostly tested | Gallery filtered by `User().Email`, unlocked date cards, `Text(..., "yyyy-mm-dd")` on update, `OnSuccess` + `Patch` with `RequestId`/`Pending`. A new row was written to the workbook. Not tested: delete, cancel with `Patch` from the gallery. |
-| L2.2 Expense tracker | Core tested | `With` + `Search` + `As` + `LookUp` on a second table, policy label, `ClearCollect` + `ForAll(... As sel, Patch(...))`, `Sum` on a collection. Not tested: responsive resize at 700 px, toggle and check box controls, `App.OnStart`. |
-| L3.1 Automated and instant flows | Not run end to end | Create page captured. The OneDrive trigger, file metadata expressions and Teams/Outlook actions were not executed. |
-| L3.2 Scheduled flow | Core tested | List rows with OData filter (14 rows), Filter array in advanced mode, `float()` composes, Append to array with `@{...}` text, Create HTML table and subject expression all ran without errors. Not tested: the condition with *Increment variable* and *Send an email (V2)*. |
+| L2.1 Automated flow: receipts inbox | Not run end to end | Create page captured. The OneDrive trigger, file metadata expressions, Move or rename and Teams actions were not executed. In a Spanish UI, check the internal name of *Get file metadata* in the expressions. |
+| L2.2 Instant flow: inputs, Switch, mobile | Not tested (new, 16 Dec) | Written for the new Session 2. Check before Friday: drop-down text input, the internal names of the inputs in `triggerBody()`, the boolean `true` in the condition, and running it from the mobile app. |
+| L2.3 Scheduled flow | Core tested | List rows with OData filter (14 rows), Filter array in advanced mode, `float()` composes, Append to array with `@{...}` text, Create HTML table and subject expression all ran without errors. Not tested: the condition with *Increment variable* and *Send an email (V2)*. |
+| L3.1 Vacation requests on Excel | Mostly tested | Gallery filtered by `User().Email`, unlocked date cards, `Text(..., "yyyy-mm-dd")` on update, `OnSuccess` + `Patch` with `RequestId`/`Pending`. A new row was written to the workbook. Not tested: delete, cancel with `Patch` from the gallery. |
+| L3.2 Expense tracker | Core tested | `With` + `Search` + `As` + `LookUp` on a second table, policy label, `ClearCollect` + `ForAll(... As sel, Patch(...))`, `Sum` on a collection. Not tested: responsive resize at 700 px, toggle and check box controls, `App.OnStart`. |
 | L4.1 Document approval | Not tested | Approvals need the environment to have the Approvals solution provisioned. Run it once before class. |
 | L4.2 Call a flow from Power Apps | Not tested | Check the name Power Apps gives the flow when you add it (`'Submitvacationrequest-JL'` in the lab is the expected pattern, without spaces). |
 | L5.1 Flow returns a PDF | Not tested | Check *Convert file* (OneDrive) to PDF and the *Respond to a Power App or flow* outputs before class. |
@@ -30,4 +31,6 @@
 
 ## Before each session
 
-Run the labs of that session once in the course environment with a participant account. Sessions 4 and 5 (approvals, Power Apps calling flows, PDF) are the ones still to be tested.
+Run the labs of that session once in the course environment with a participant account. Before Friday 18 December, run L2.1 and L2.2 end to end (they are the untested labs of Session 2). Sessions 4 and 5 (approvals, Power Apps calling flows, PDF) are still to be tested.
+
+**Course order (changed on 16 December).** Session 2 (Fri 18 Dec) is now Power Automate cloud flows (L2.1–L2.3); the remaining Power Apps content (data, Power Fx, responsive design) is Session 3 (Mon 1 Feb, L3.1–L3.2). Sessions 4 and 5 are unchanged.

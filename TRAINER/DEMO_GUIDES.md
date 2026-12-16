@@ -1,15 +1,15 @@
 # Demo guides · Business Apps & Automation with Power Platform
 
-*Trainer use only. One guide per demo, in the order of the course. Each demo is about 15 minutes. "Show" is what you do on screen; "Say" is what you can read aloud, more or less word for word.*
+*Trainer use only. One guide per demo, in the order of the course. Each demo is about 15 minutes. Session 2 has three labs and two demos: L2.2 (instant flow) has no demo of its own, because it comes right after Block B (Condition and Switch) and reuses what D2.1 showed. "Show" is what you do on screen; "Say" is what you can read aloud, more or less word for word.*
 
 | Demo | Session | Title | Before lab |
 |---|---|---|---|
 | D1.1 | 1 · 16 Dec | Tour of the maker portals | L1.1 |
 | D1.2 | 1 · 16 Dec | Building a screen by hand | L1.2 |
-| D2.1 | 2 · 18 Dec | Gallery and form built by hand | L2.1 |
-| D2.2 | 2 · 18 Dec | Filters, LookUp and containers | L2.2 |
-| D3.1 | 3 · 1 Feb | Anatomy of a flow and its run history | L3.1 |
-| D3.2 | 3 · 1 Feb | Expressions without fear | L3.2 |
+| D2.1 | 2 · 18 Dec | Anatomy of a flow and its run history | L2.1 |
+| D2.2 | 2 · 18 Dec | Expressions without fear | L2.3 |
+| D3.1 | 3 · 1 Feb | Gallery and form built by hand | L3.1 |
+| D3.2 | 3 · 1 Feb | Filters, LookUp and containers | L3.2 |
 | D4.1 | 4 · 2 Feb | An approval end to end | L4.1 |
 | D4.2 | 4 · 2 Feb | From a button to a flow | L4.2 |
 | D5.1 | 5 · 3 Feb | Try, Catch and Respond | L5.1 |
@@ -44,7 +44,7 @@ Say: "There are several ways to start. You can describe the app to Copilot, you 
 
 **4 · Power Automate side (4 min)**
 Show: switch to the second tab. My flows, Create (automated, instant, scheduled), Templates, Approvals.
-Say: "This is the other half of the course, Power Automate. Same environment picker, same idea. Under Create you can already see the three kinds of flow we will build in February: automated, which start when something happens; instant, which start when someone presses a button; and scheduled, which start at a given time. And here, Approvals, which is the inbox for every approval you send or receive. Today we only look; in February we build."
+Say: "This is the other half of the course, Power Automate. Same environment picker, same idea. Under Create you can already see the three kinds of flow we will build on Friday: automated, which start when something happens; instant, which start when someone presses a button; and scheduled, which start at a given time. And here, Approvals, which is the inbox for every approval you send or receive. Today we only look; in February we build."
 
 **5 · Close (2 min)**
 Say: "So, three things to remember from this tour: check the environment, know that connections carry your identity, and remember that apps and flows live side by side. Now let's open OneDrive and generate our first app."
@@ -87,12 +87,84 @@ Say: "In the lab you will build this screen, a second screen with a summary, nav
 
 ---
 
-## D2.1 · Gallery and form built by hand
+## D2.1 · Anatomy of a flow and its run history
 
 **Screens for this demo (tested, Spanish UI):**
 
-![Gallery on Excel](images/L2.1_02_gallery.jpg)
-![Unlocked date card](images/L2.1_03_date_card_fixed.jpg)
+![Power Automate home](images/D2.1_01_pa_home.jpg)
+![Three ways to create a flow](images/L2.1_01_create_three_types.jpg)
+![Run history: inputs and outputs of a step](images/L2.3_04_run_loop_amount.jpg)
+
+**Goal.** First contact with Power Automate: trigger, actions, dynamic content, a first expression, testing, and reading the run history.
+
+**Prepare.** `make.powerautomate.com` in the course environment. A OneDrive folder `Demo/Receipts` and a PDF on the desktop ready to drag. Teams open in another tab.
+
+**1 · Welcome back and the three ideas (2 min)**
+Say: "On Tuesday the app was the protagonist. Today the protagonist is the process. A flow has three ingredients: a trigger, which decides when it runs; actions, which are the steps; and connections, which are the identities the actions use. And here is the detail that causes most surprises in companies: the flow runs with the connections of its owner, not with those of the person who caused it."
+
+**2 · Create from blank (3 min)**
+Show: Create, Automated cloud flow, trigger When a file is created (OneDrive for Business), folder `/Demo/Receipts`. Add Get file metadata with the File identifier.
+Say: "I create an automated flow and choose the trigger: when a file is created in this folder. Then the first action: get the file's metadata. See this panel? That is dynamic content: everything the previous steps have produced. I click File identifier and I am passing the output of the trigger to the input of the action. That is how a flow is built, step by step, each one using what the previous ones produced."
+
+**3 · A first expression (3 min)**
+Show: Initialize variable `extension` with `toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))`.
+Say: "Sometimes the value we need is not in the list, and we have to calculate it. That is an expression. I want the extension of the file: I split the name by the dot, take the last piece, and put it in lowercase. A warning: these expressions are not Power Fx, they are a different language with different function names. Concat instead of the ampersand, for example. The good news is that you will use the same ten functions again and again."
+
+**4 · Test it (3 min)**
+Show: Save, Test, Manually, drag the PDF into the OneDrive folder, wait.
+Say: "Now I test. I click Test, Manually, and the flow waits for the event. I upload a PDF… and we wait. This is a good moment to tell you that many triggers are not instant: they check every so often. Up to a minute is normal. If after five minutes nothing happened, then we look for a problem."
+
+**5 · Run history (3 min)**
+Show: open the run, click each step, show inputs and outputs; then go to the flow's details page and show the 28-day history.
+Say: "And this is the most useful screen in Power Automate. Every run is recorded with what went into each step and what came out. Click the trigger: here is the file. Click the variable: here is 'pdf'. When a colleague tells you 'the flow didn't work', you do not open the designer, you open the run history, find that run, and look for the first step that is red."
+
+**6 · Close (1 min)**
+Say: "In the lab you complete this flow with a condition, a log in Excel and a message in Teams. After the break, in Lab 2.2, you build an instant flow that you can run from your phone."
+
+---
+
+## D2.2 · Expressions without fear
+
+**Screens for this demo (tested, Spanish UI):**
+
+![Filter array, advanced mode](images/L2.3_03_filter_array_find_category.jpg)
+![Expressions evaluated in the run](images/L2.3_06_run_html_table.jpg)
+
+**Goal.** Show a scheduled flow with a filtered list, variables, a loop and how to read each iteration.
+
+**Prepare.** `Expenses_demo.xlsx` and `ExpenseCategories_demo.xlsx` in OneDrive. A scheduled flow already created with the Recurrence trigger, so you start with the settings.
+
+**1 · Recurrence done properly (2 min)**
+Show: Recurrence, advanced options: time zone Madrid, weekdays Monday to Friday, at hour 8.
+Say: "A scheduled flow is just a flow whose trigger is the clock. Two details make the difference between a flow that works and one that annoys everybody: the time zone, because otherwise it runs in UTC, an hour earlier than you think, and the days, because nobody wants the expense digest on Sunday."
+
+**2 · Filter where the data is (3 min)**
+Show: List rows present in a table, Filter Query `Status eq 'Submitted'`. Rename the action to `List expenses`.
+Say: "I read the table, but I don't want all the rows, only the submitted ones. I could read everything and check each row in a loop, but it is much better to ask Excel for the right rows directly with this filter. Fewer rows, fewer loop iterations, faster flow. And I rename the action. You will see why in a minute: its name becomes part of every expression that uses it."
+
+**3 · Variables before the loop (2 min)**
+Show: Initialize variable `rows` (Array), `total` (Float), `alerts` (Integer), all before any loop.
+Say: "Variables must be initialised at the top level of the flow, never inside a loop. Inside the loop we only change them, with Increment or Append."
+
+**4 · The loop and one comparison (4 min)**
+Show: Apply to each over `List expenses`; inside, Filter array on categories, Compose `Limit` and `Amount`, Condition Amount > Limit with Increment alerts.
+Say: "For each expense, I find its category in the second table with Filter array, which is like a filter without a loop, take the limit with first(), and compare. If it is above the limit, I increase the counter of alerts. It is the same idea as a VLOOKUP in Excel, and in February you will write the same thing in Power Apps with LookUp; the language changes, the idea does not."
+
+**5 · Read each iteration (3 min)**
+Show: Test, Run flow. Open the run, expand the loop, use the arrows to move between iterations, show Amount, Limit and the Condition result for two or three expenses.
+Say: "When a flow has a loop, the run history lets you move iteration by iteration. Here is expense number one: amount 85, limit 60, condition true. Next one: amount 30, condition false. If a line in the e-mail looks wrong, this is how you find out why."
+
+**6 · Close (1 min)**
+Say: "In the lab you finish this flow with an HTML table and a single e-mail, and only if there is something pending. No e-mail is better than an empty e-mail."
+
+---
+
+## D3.1 · Gallery and form built by hand
+
+**Screens for this demo (tested, Spanish UI):**
+
+![Gallery on Excel](images/L3.1_02_gallery.jpg)
+![Unlocked date card](images/L3.1_03_date_card_fixed.jpg)
 
 **Goal.** Connect an Excel table and build the list–form pattern by hand, so they understand Items, Selected, Item and SubmitForm.
 
@@ -123,16 +195,16 @@ Say: "In the lab you build this same app, with date pickers and a delete button,
 
 ---
 
-## D2.2 · Filters, LookUp and containers
+## D3.2 · Filters, LookUp and containers
 
 **Screens for this demo (tested, Spanish UI):**
 
-![With / As / LookUp gallery](images/L2.2_02_gallery_lookup_policy.jpg)
-![ForAll + Patch on a collection](images/L2.2_03_approve_selected_totals.jpg)
+![With / As / LookUp gallery](images/L3.2_02_gallery_lookup_policy.jpg)
+![ForAll + Patch on a collection](images/L3.2_03_approve_selected_totals.jpg)
 
 **Goal.** Show how to combine filters, read from a second table with LookUp, calculate totals, and make the screen responsive.
 
-**Prepare.** A tablet app with Scale to fit off, connected to `Expenses` and `Categories`, with the root, filter and list containers already in place (Parts 2–3 of L2.2) so you start directly with formulas. A drop-down for category, one for status and the gallery already inserted.
+**Prepare.** A tablet app with Scale to fit off, connected to `Expenses` and `Categories`, with the root, filter and list containers already in place (Parts 2–3 of L3.2) so you start directly with formulas. A drop-down for category, one for status and the gallery already inserted.
 
 **1 · Combined filters (4 min)**
 Show: the gallery Items with `With`, the two `Filter` conditions with "All", and `Search`.
@@ -152,78 +224,6 @@ Say: "And now the part people like most. Scale to fit is off, so the app uses th
 
 **5 · Close (1 min)**
 Say: "In the lab you will also build a review basket with a collection, which is a table that lives in memory while the app is open, and approve several expenses at once with ForAll and Patch."
-
----
-
-## D3.1 · Anatomy of a flow and its run history
-
-**Screens for this demo (tested, Spanish UI):**
-
-![Power Automate home](images/D3.1_01_pa_home.jpg)
-![Three ways to create a flow](images/L3.1_01_create_three_types.jpg)
-![Run history: inputs and outputs of a step](images/L3.2_04_run_loop_amount.jpg)
-
-**Goal.** First contact with Power Automate after the break: trigger, actions, dynamic content, a first expression, testing, and reading the run history.
-
-**Prepare.** `make.powerautomate.com` in the course environment. A OneDrive folder `Demo/Receipts` and a PDF on the desktop ready to drag. Teams open in another tab.
-
-**1 · Welcome back and the three ideas (2 min)**
-Say: "In December the app was the protagonist. From today, the protagonist is the process. A flow has three ingredients: a trigger, which decides when it runs; actions, which are the steps; and connections, which are the identities the actions use. And here is the detail that causes most surprises in companies: the flow runs with the connections of its owner, not with those of the person who caused it."
-
-**2 · Create from blank (3 min)**
-Show: Create, Automated cloud flow, trigger When a file is created (OneDrive for Business), folder `/Demo/Receipts`. Add Get file metadata with the File identifier.
-Say: "I create an automated flow and choose the trigger: when a file is created in this folder. Then the first action: get the file's metadata. See this panel? That is dynamic content: everything the previous steps have produced. I click File identifier and I am passing the output of the trigger to the input of the action. That is how a flow is built, step by step, each one using what the previous ones produced."
-
-**3 · A first expression (3 min)**
-Show: Initialize variable `extension` with `toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))`.
-Say: "Sometimes the value we need is not in the list, and we have to calculate it. That is an expression. I want the extension of the file: I split the name by the dot, take the last piece, and put it in lowercase. A warning: these expressions are not Power Fx, they are a different language with different function names. Concat instead of the ampersand, for example. The good news is that you will use the same ten functions again and again."
-
-**4 · Test it (3 min)**
-Show: Save, Test, Manually, drag the PDF into the OneDrive folder, wait.
-Say: "Now I test. I click Test, Manually, and the flow waits for the event. I upload a PDF… and we wait. This is a good moment to tell you that many triggers are not instant: they check every so often. Up to a minute is normal. If after five minutes nothing happened, then we look for a problem."
-
-**5 · Run history (3 min)**
-Show: open the run, click each step, show inputs and outputs; then go to the flow's details page and show the 28-day history.
-Say: "And this is the most useful screen in Power Automate. Every run is recorded with what went into each step and what came out. Click the trigger: here is the file. Click the variable: here is 'pdf'. When a colleague tells you 'the flow didn't work', you do not open the designer, you open the run history, find that run, and look for the first step that is red."
-
-**6 · Close (1 min)**
-Say: "In the lab you complete this flow with a condition, a log in Excel and a message in Teams, and then you build an instant flow that you can run from your phone."
-
----
-
-## D3.2 · Expressions without fear
-
-**Screens for this demo (tested, Spanish UI):**
-
-![Filter array, advanced mode](images/L3.2_03_filter_array_find_category.jpg)
-![Expressions evaluated in the run](images/L3.2_06_run_html_table.jpg)
-
-**Goal.** Show a scheduled flow with a filtered list, variables, a loop and how to read each iteration.
-
-**Prepare.** `Expenses_demo.xlsx` and `ExpenseCategories_demo.xlsx` in OneDrive. A scheduled flow already created with the Recurrence trigger, so you start with the settings.
-
-**1 · Recurrence done properly (2 min)**
-Show: Recurrence, advanced options: time zone Madrid, weekdays Monday to Friday, at hour 8.
-Say: "A scheduled flow is just a flow whose trigger is the clock. Two details make the difference between a flow that works and one that annoys everybody: the time zone, because otherwise it runs in UTC, an hour earlier than you think, and the days, because nobody wants the expense digest on Sunday."
-
-**2 · Filter where the data is (3 min)**
-Show: List rows present in a table, Filter Query `Status eq 'Submitted'`. Rename the action to `List expenses`.
-Say: "I read the table, but I don't want all the rows, only the submitted ones. I could read everything and check each row in a loop, but it is much better to ask Excel for the right rows directly with this filter. Fewer rows, fewer loop iterations, faster flow. And I rename the action. You will see why in a minute: its name becomes part of every expression that uses it."
-
-**3 · Variables before the loop (2 min)**
-Show: Initialize variable `rows` (Array), `total` (Float), `alerts` (Integer), all before any loop.
-Say: "Variables must be initialised at the top level of the flow, never inside a loop. Inside the loop we only change them, with Increment or Append."
-
-**4 · The loop and one comparison (4 min)**
-Show: Apply to each over `List expenses`; inside, Filter array on categories, Compose `Limit` and `Amount`, Condition Amount > Limit with Increment alerts.
-Say: "For each expense, I find its category in the second table with Filter array, which is like a filter without a loop, take the limit with first(), and compare. If it is above the limit, I increase the counter of alerts. This is the same logic as the LookUp you wrote in Power Apps in December; the language changes, the idea does not."
-
-**5 · Read each iteration (3 min)**
-Show: Test, Run flow. Open the run, expand the loop, use the arrows to move between iterations, show Amount, Limit and the Condition result for two or three expenses.
-Say: "When a flow has a loop, the run history lets you move iteration by iteration. Here is expense number one: amount 85, limit 60, condition true. Next one: amount 30, condition false. If a line in the e-mail looks wrong, this is how you find out why."
-
-**6 · Close (1 min)**
-Say: "In the lab you finish this flow with an HTML table and a single e-mail, and only if there is something pending. No e-mail is better than an empty e-mail."
 
 ---
 
@@ -260,7 +260,7 @@ Say: "In the lab you build the whole thing, including the reject path and a log 
 **Prepare.** The minimal app of L4.2 Part 1 already built (text input, drop-down, two date pickers, manager input, button, gallery), connected to `VacationRequests_demo.xlsx`.
 
 **1 · Why not write directly from the app (2 min)**
-Say: "On Friday in December the app wrote directly to Excel, and that was fine. But imagine that sending a request must also notify the manager, send a confirmation e-mail, and maybe tomorrow update an HR system. If all that lives in the app, every change means republishing the app. If it lives in a flow, the app just says 'here is the request' and the flow does the rest, with its own run history."
+Say: "Yesterday the app wrote directly to Excel, and that was fine. But imagine that sending a request must also notify the manager, send a confirmation e-mail, and maybe tomorrow update an HR system. If all that lives in the app, every change means republishing the app. If it lives in a flow, the app just says 'here is the request' and the flow does the rest, with its own run history."
 
 **2 · Create the flow from the studio (4 min)**
 Show: the Power Automate pane in Studio, Create new flow, from blank. Trigger When Power Apps calls a flow (V2). Add inputs: Reason, Type, StartDate, EndDate, Days, Manager.

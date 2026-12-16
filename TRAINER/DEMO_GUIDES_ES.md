@@ -1,15 +1,15 @@
 # Guías de demo · Aplicaciones de negocio y automatización con Power Platform
 
-Solo para el formador. Una guía por demo, en el orden del curso. Cada demo dura unos 15 minutos. Cada bloque tiene dos partes: **Pasos**, lo que haces en pantalla, numerado en el orden exacto; y **Qué decir**, el texto que puedes leer en voz alta casi palabra por palabra.
+Solo para el formador. Una guía por demo, en el orden del curso. Cada demo dura unos 15 minutos. La sesión 2 tiene tres labs y dos demos: el L2.2 (flujo instantáneo) no lleva demo propia, porque va justo después del Bloque B (Condición y Switch) y reutiliza lo que enseñó la D2.1. El guion completo de la sesión 2, minuto a minuto, está en `SESION_2_GUION_ES.md`. Cada bloque tiene dos partes: **Pasos**, lo que haces en pantalla, numerado en el orden exacto; y **Qué decir**, el texto que puedes leer en voz alta casi palabra por palabra.
 
 | Demo | Sesión | Título | Antes del lab |
 |------|--------|--------|---------------|
 | D1.1 | 1 · 16 dic | Recorrido por los portales de creación | L1.1 |
 | D1.2 | 1 · 16 dic | Construir una pantalla a mano | L1.2 |
-| D2.1 | 2 · 18 dic | Galería y formulario construidos a mano | L2.1 |
-| D2.2 | 2 · 18 dic | Filtros, LookUp y contenedores | L2.2 |
-| D3.1 | 3 · 1 feb | Anatomía de un flujo y su historial de ejecuciones | L3.1 |
-| D3.2 | 3 · 1 feb | Expresiones sin miedo | L3.2 |
+| D2.1 | 2 · 18 dic | Anatomía de un flujo y su historial de ejecuciones | L2.1 |
+| D2.2 | 2 · 18 dic | Expresiones sin miedo | L2.3 |
+| D3.1 | 3 · 1 feb | Galería y formulario construidos a mano | L3.1 |
+| D3.2 | 3 · 1 feb | Filtros, LookUp y contenedores | L3.2 |
 | D4.1 | 4 · 2 feb | Una aprobación de principio a fin | L4.1 |
 | D4.2 | 4 · 2 feb | De un botón a un flujo | L4.2 |
 | D5.1 | 5 · 3 feb | Try, Catch y Responder | L5.1 |
@@ -74,7 +74,7 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 5. Enseña **Plantillas**.
 6. Abre **Aprobaciones**.
 
-**Qué decir.** "Esta es la otra mitad del curso, Power Automate. El mismo selector de entornos, la misma idea. En Crear ya podéis ver los tres tipos de flujo que construiremos en febrero: los automatizados, que arrancan cuando pasa algo; los instantáneos, que arrancan cuando alguien pulsa un botón; y los programados, que arrancan a una hora concreta. Y aquí, Aprobaciones, que es la bandeja de entrada de todas las aprobaciones que enviáis o recibís. Hoy solo miramos; en febrero construimos."
+**Qué decir.** "Esta es la otra mitad del curso, Power Automate. El mismo selector de entornos, la misma idea. En Crear ya podéis ver los tres tipos de flujo que construiremos el viernes: los automatizados, que arrancan cuando pasa algo; los instantáneos, que arrancan cuando alguien pulsa un botón; y los programados, que arrancan a una hora concreta. Y aquí, Aprobaciones, que es la bandeja de entrada de todas las aprobaciones que enviáis o recibís. Hoy solo miramos; en febrero construimos."
 
 ### 5 · Cierre (2 min)
 
@@ -152,7 +152,144 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 
 ---
 
-## D2.1 · Galería y formulario construidos a mano
+## D2.1 · Anatomía de un flujo y su historial de ejecuciones
+
+**Objetivo.** Primer contacto con Power Automate: desencadenador, acciones, contenido dinámico, una primera expresión, pruebas y lectura del historial de ejecuciones.
+
+**Preparación.**
+1. Abre make.powerautomate.com en el entorno del curso.
+2. Crea en OneDrive la carpeta `Demo/Receipts`.
+3. Ten un PDF en el escritorio listo para arrastrarlo.
+4. Abre Teams en otra pestaña.
+
+### 1 · Bienvenida y las tres ideas (2 min)
+
+**Pasos**
+1. Sin tocar nada todavía, deja en pantalla la página de inicio de Power Automate.
+
+**Qué decir.** "El martes la protagonista era la aplicación. Hoy el protagonista es el proceso. Un flujo tiene tres ingredientes: un desencadenador, que decide cuándo se ejecuta; acciones, que son los pasos; y conexiones, que son las identidades que usan esas acciones. Y aquí está el detalle que más sorpresas da en las empresas: el flujo se ejecuta con las conexiones de su propietario, no con las de la persona que lo ha provocado."
+
+### 2 · Crear desde cero (3 min)
+
+**Pasos**
+1. Ve a **Crear** → **Flujo de nube automatizado**.
+2. Elige el desencadenador **Cuando se crea un archivo** (OneDrive para la Empresa).
+3. En la carpeta, selecciona `/Demo/Receipts`.
+4. Añade la acción **Obtener metadatos de archivo**.
+5. En el campo del archivo, abre el panel de contenido dinámico y haz clic en **Identificador de archivo**.
+
+**Qué decir.** "Creo un flujo automatizado y elijo el desencadenador: cuando se crea un archivo en esta carpeta. Luego la primera acción: obtener los metadatos del archivo. ¿Veis este panel? Eso es el contenido dinámico: todo lo que han producido los pasos anteriores. Hago clic en Identificador de archivo y estoy pasando la salida del desencadenador a la entrada de la acción. Así se construye un flujo, paso a paso, cada uno usando lo que han producido los anteriores."
+
+### 3 · Una primera expresión (3 min)
+
+**Pasos**
+1. Añade la acción **Inicializar variable**, nombre `extension`, tipo cadena.
+2. En el valor, abre el editor de expresiones y escribe:
+   `toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))`
+3. Acepta la expresión.
+
+**Qué decir.** "A veces el valor que necesitamos no está en la lista y hay que calcularlo. Eso es una expresión. Quiero la extensión del archivo: parto el nombre por el punto, me quedo con el último trozo y lo paso a minúsculas. Un aviso: estas expresiones no son Power Fx, son otro lenguaje con otros nombres de funciones. Por ejemplo, concat en lugar del ampersand. La buena noticia es que vais a usar las mismas diez funciones una y otra vez."
+
+### 4 · Probarlo (3 min)
+
+**Pasos**
+1. Haz clic en **Guardar**.
+2. Haz clic en **Probar** → **Manualmente** → **Probar**.
+3. Arrastra el PDF a la carpeta `Demo/Receipts` de OneDrive.
+4. Espera a que el flujo se ejecute (puede tardar hasta un minuto).
+
+**Qué decir.** "Ahora lo pruebo. Hago clic en Probar, Manualmente, y el flujo se queda esperando el evento. Subo un PDF… y esperamos. Es buen momento para contaros que muchos desencadenadores no son instantáneos: comprueban cada cierto tiempo. Hasta un minuto es normal. Si después de cinco minutos no ha pasado nada, entonces sí buscamos un problema."
+
+### 5 · Historial de ejecuciones (3 min)
+
+**Pasos**
+1. Abre la ejecución que acaba de terminar.
+2. Haz clic en el desencadenador y enseña sus entradas y salidas (el archivo).
+3. Haz clic en la variable y enseña su valor (`pdf`).
+4. Vuelve a la página de detalles del flujo y enseña el historial de ejecuciones de 28 días.
+
+**Qué decir.** "Y esta es la pantalla más útil de Power Automate. Cada ejecución queda registrada con lo que entró en cada paso y lo que salió. Hago clic en el desencadenador: aquí está el archivo. Hago clic en la variable: aquí está 'pdf'. Cuando un compañero os diga 'el flujo no ha funcionado', no abráis el diseñador: abrid el historial de ejecuciones, buscad esa ejecución y buscad el primer paso que esté en rojo."
+
+### 6 · Cierre (1 min)
+
+**Qué decir.** "En el laboratorio completáis este flujo con una condición, un registro en Excel y un mensaje en Teams. Después del descanso, en el Lab 2.2, construís un flujo instantáneo que podéis lanzar desde el móvil."
+
+---
+
+## D2.2 · Expresiones sin miedo
+
+**Objetivo.** Enseñar un flujo programado con una lista filtrada, variables, un bucle y cómo leer cada iteración.
+
+**Preparación.**
+1. Sube `Expenses_demo.xlsx` y `ExpenseCategories_demo.xlsx` a OneDrive.
+2. Ten creado un flujo programado con el desencadenador **Periodicidad**, para empezar directamente por la configuración.
+
+### 1 · La periodicidad bien hecha (2 min)
+
+**Pasos**
+1. Abre el desencadenador **Periodicidad**.
+2. Despliega las opciones avanzadas.
+3. Pon la zona horaria de Madrid (UTC+01:00).
+4. En los días, marca de lunes a viernes.
+5. En las horas, pon `8`.
+
+**Qué decir.** "Un flujo programado no es más que un flujo cuyo desencadenador es el reloj. Hay dos detalles que marcan la diferencia entre un flujo que funciona y uno que molesta a todo el mundo: la zona horaria, porque si no se ejecuta en UTC, una hora antes de lo que creéis; y los días, porque nadie quiere el resumen de gastos un domingo."
+
+### 2 · Filtrar donde están los datos (3 min)
+
+**Pasos**
+1. Añade la acción **Enumerar filas presentes en una tabla** sobre la tabla de gastos.
+2. En las opciones avanzadas, en **Consulta de filtro**, escribe: `Status eq 'Submitted'`
+3. Cambia el nombre de la acción a `List expenses`.
+
+**Qué decir.** "Leo la tabla, pero no quiero todas las filas, solo las enviadas. Podría leerlo todo y comprobar cada fila dentro de un bucle, pero es mucho mejor pedirle a Excel directamente las filas correctas con este filtro. Menos filas, menos vueltas al bucle, un flujo más rápido. Y le cambio el nombre a la acción. Enseguida veréis por qué: su nombre pasa a formar parte de cada expresión que la usa."
+
+### 3 · Variables antes del bucle (2 min)
+
+**Pasos**
+1. Añade **Inicializar variable** `rows`, tipo Matriz, valor `[]`.
+2. Añade **Inicializar variable** `total`, tipo Flotante, valor `0`.
+3. Añade **Inicializar variable** `alerts`, tipo Entero, valor `0`.
+4. Añade otra **Enumerar filas presentes en una tabla** sobre la tabla de categorías y cámbiale el nombre a `List categories`.
+5. Comprueba que las tres están en el nivel superior del flujo, antes de cualquier bucle.
+
+**Qué decir.** "Las variables se inicializan en el nivel superior del flujo, nunca dentro de un bucle. Dentro del bucle solo las modificamos, con Incrementar o con Anexar."
+
+### 4 · El bucle y una comparación (4 min)
+
+**Pasos**
+1. Añade **Aplicar a cada uno** y en **Seleccionar una salida de los pasos anteriores** pon (expresión):
+   `outputs('List_expenses')?['body/value']`
+2. Dentro, añade **Filtrar matriz**:
+   - **Desde** (expresión): `outputs('List_categories')?['body/value']`
+   - Pasa la condición a **modo avanzado** y escribe:
+     `@equals(item()?['Category'], items('Apply_to_each')?['Category'])`
+3. Añade un **Redactar**, llámalo `Limit` y en **Entradas** pon (expresión):
+   `float(first(body('Filter_array'))?['MaxAmount'])`
+4. Añade un **Redactar**, llámalo `Amount` y en **Entradas** pon (expresión):
+   `float(items('Apply_to_each')?['Amount'])`
+5. Añade una **Condición**: a la izquierda `outputs('Amount')`, operador **es mayor que**, a la derecha `outputs('Limit')` (las dos como expresión).
+6. En la rama **Sí**, añade **Incrementar variable** `alerts` con valor `1`.
+
+**Qué decir.** "Para cada gasto, busco su categoría en la segunda tabla con Filtrar matriz, que es como un filtro sin bucle, me quedo con el límite usando first() y comparo. Si está por encima del límite, aumento el contador de alertas. Es la misma idea que un BUSCARV en Excel, y en febrero escribiréis lo mismo en Power Apps con LookUp; cambia el lenguaje, la idea no."
+
+### 5 · Leer cada iteración (3 min)
+
+**Pasos**
+1. Haz clic en **Probar** → **Manualmente** → **Ejecutar flujo**.
+2. Abre la ejecución y despliega el bucle.
+3. Con las flechas, muévete entre iteraciones.
+4. En dos o tres gastos, enseña `Amount`, `Limit` y el resultado de la condición.
+
+**Qué decir.** "Cuando un flujo tiene un bucle, el historial de ejecuciones os deja ir iteración a iteración. Aquí está el gasto número uno: importe 85, límite 60, condición verdadera. El siguiente: importe 30, condición falsa. Si una línea del correo os parece mal, así es como averiguáis por qué."
+
+### 6 · Cierre (1 min)
+
+**Qué decir.** "En el laboratorio terminaréis este flujo con una tabla HTML y un único correo, y solo si hay algo pendiente. Mejor ningún correo que un correo vacío."
+
+---
+
+## D3.1 · Galería y formulario construidos a mano
 
 **Objetivo.** Conectar una tabla de Excel y construir a mano el patrón lista–formulario, para que entiendan Items, Selected, Item y SubmitForm.
 
@@ -241,14 +378,14 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 
 ---
 
-## D2.2 · Filtros, LookUp y contenedores
+## D3.2 · Filtros, LookUp y contenedores
 
 **Objetivo.** Enseñar cómo combinar filtros, leer de una segunda tabla con LookUp, calcular totales y hacer que la pantalla sea adaptable.
 
 **Preparación.**
 1. Ten una aplicación de tableta con **Escalar para ajustar** desactivado.
 2. Conéctala a `Expenses` y `Categories`.
-3. Deja ya montados el contenedor raíz, el de filtros y el de la lista (partes 2 y 3 de L2.2), para empezar directamente con las fórmulas.
+3. Deja ya montados el contenedor raíz, el de filtros y el de la lista (partes 2 y 3 de L3.2), para empezar directamente con las fórmulas.
 4. Ten ya insertados un desplegable de categoría, uno de estado y la galería.
 
 ### 1 · Filtros combinados (4 min)
@@ -319,143 +456,6 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 5 · Cierre (1 min)
 
 **Qué decir.** "En el laboratorio vais a construir además una cesta de revisión con una colección, que es una tabla que vive en memoria mientras la aplicación está abierta, y vais a aprobar varios gastos a la vez con ForAll y Patch."
-
----
-
-## D3.1 · Anatomía de un flujo y su historial de ejecuciones
-
-**Objetivo.** Primer contacto con Power Automate después de la pausa: desencadenador, acciones, contenido dinámico, una primera expresión, pruebas y lectura del historial de ejecuciones.
-
-**Preparación.**
-1. Abre make.powerautomate.com en el entorno del curso.
-2. Crea en OneDrive la carpeta `Demo/Receipts`.
-3. Ten un PDF en el escritorio listo para arrastrarlo.
-4. Abre Teams en otra pestaña.
-
-### 1 · Bienvenida y las tres ideas (2 min)
-
-**Pasos**
-1. Sin tocar nada todavía, deja en pantalla la página de inicio de Power Automate.
-
-**Qué decir.** "En diciembre la protagonista era la aplicación. Desde hoy, el protagonista es el proceso. Un flujo tiene tres ingredientes: un desencadenador, que decide cuándo se ejecuta; acciones, que son los pasos; y conexiones, que son las identidades que usan esas acciones. Y aquí está el detalle que más sorpresas da en las empresas: el flujo se ejecuta con las conexiones de su propietario, no con las de la persona que lo ha provocado."
-
-### 2 · Crear desde cero (3 min)
-
-**Pasos**
-1. Ve a **Crear** → **Flujo de nube automatizado**.
-2. Elige el desencadenador **Cuando se crea un archivo** (OneDrive para la Empresa).
-3. En la carpeta, selecciona `/Demo/Receipts`.
-4. Añade la acción **Obtener metadatos de archivo**.
-5. En el campo del archivo, abre el panel de contenido dinámico y haz clic en **Identificador de archivo**.
-
-**Qué decir.** "Creo un flujo automatizado y elijo el desencadenador: cuando se crea un archivo en esta carpeta. Luego la primera acción: obtener los metadatos del archivo. ¿Veis este panel? Eso es el contenido dinámico: todo lo que han producido los pasos anteriores. Hago clic en Identificador de archivo y estoy pasando la salida del desencadenador a la entrada de la acción. Así se construye un flujo, paso a paso, cada uno usando lo que han producido los anteriores."
-
-### 3 · Una primera expresión (3 min)
-
-**Pasos**
-1. Añade la acción **Inicializar variable**, nombre `extension`, tipo cadena.
-2. En el valor, abre el editor de expresiones y escribe:
-   `toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))`
-3. Acepta la expresión.
-
-**Qué decir.** "A veces el valor que necesitamos no está en la lista y hay que calcularlo. Eso es una expresión. Quiero la extensión del archivo: parto el nombre por el punto, me quedo con el último trozo y lo paso a minúsculas. Un aviso: estas expresiones no son Power Fx, son otro lenguaje con otros nombres de funciones. Por ejemplo, concat en lugar del ampersand. La buena noticia es que vais a usar las mismas diez funciones una y otra vez."
-
-### 4 · Probarlo (3 min)
-
-**Pasos**
-1. Haz clic en **Guardar**.
-2. Haz clic en **Probar** → **Manualmente** → **Probar**.
-3. Arrastra el PDF a la carpeta `Demo/Receipts` de OneDrive.
-4. Espera a que el flujo se ejecute (puede tardar hasta un minuto).
-
-**Qué decir.** "Ahora lo pruebo. Hago clic en Probar, Manualmente, y el flujo se queda esperando el evento. Subo un PDF… y esperamos. Es buen momento para contaros que muchos desencadenadores no son instantáneos: comprueban cada cierto tiempo. Hasta un minuto es normal. Si después de cinco minutos no ha pasado nada, entonces sí buscamos un problema."
-
-### 5 · Historial de ejecuciones (3 min)
-
-**Pasos**
-1. Abre la ejecución que acaba de terminar.
-2. Haz clic en el desencadenador y enseña sus entradas y salidas (el archivo).
-3. Haz clic en la variable y enseña su valor (`pdf`).
-4. Vuelve a la página de detalles del flujo y enseña el historial de ejecuciones de 28 días.
-
-**Qué decir.** "Y esta es la pantalla más útil de Power Automate. Cada ejecución queda registrada con lo que entró en cada paso y lo que salió. Hago clic en el desencadenador: aquí está el archivo. Hago clic en la variable: aquí está 'pdf'. Cuando un compañero os diga 'el flujo no ha funcionado', no abráis el diseñador: abrid el historial de ejecuciones, buscad esa ejecución y buscad el primer paso que esté en rojo."
-
-### 6 · Cierre (1 min)
-
-**Qué decir.** "En el laboratorio completáis este flujo con una condición, un registro en Excel y un mensaje en Teams, y después construís un flujo instantáneo que podéis lanzar desde el móvil."
-
----
-
-## D3.2 · Expresiones sin miedo
-
-**Objetivo.** Enseñar un flujo programado con una lista filtrada, variables, un bucle y cómo leer cada iteración.
-
-**Preparación.**
-1. Sube `Expenses_demo.xlsx` y `ExpenseCategories_demo.xlsx` a OneDrive.
-2. Ten creado un flujo programado con el desencadenador **Periodicidad**, para empezar directamente por la configuración.
-
-### 1 · La periodicidad bien hecha (2 min)
-
-**Pasos**
-1. Abre el desencadenador **Periodicidad**.
-2. Despliega las opciones avanzadas.
-3. Pon la zona horaria de Madrid (UTC+01:00).
-4. En los días, marca de lunes a viernes.
-5. En las horas, pon `8`.
-
-**Qué decir.** "Un flujo programado no es más que un flujo cuyo desencadenador es el reloj. Hay dos detalles que marcan la diferencia entre un flujo que funciona y uno que molesta a todo el mundo: la zona horaria, porque si no se ejecuta en UTC, una hora antes de lo que creéis; y los días, porque nadie quiere el resumen de gastos un domingo."
-
-### 2 · Filtrar donde están los datos (3 min)
-
-**Pasos**
-1. Añade la acción **Enumerar filas presentes en una tabla** sobre la tabla de gastos.
-2. En las opciones avanzadas, en **Consulta de filtro**, escribe: `Status eq 'Submitted'`
-3. Cambia el nombre de la acción a `List expenses`.
-
-**Qué decir.** "Leo la tabla, pero no quiero todas las filas, solo las enviadas. Podría leerlo todo y comprobar cada fila dentro de un bucle, pero es mucho mejor pedirle a Excel directamente las filas correctas con este filtro. Menos filas, menos vueltas al bucle, un flujo más rápido. Y le cambio el nombre a la acción. Enseguida veréis por qué: su nombre pasa a formar parte de cada expresión que la usa."
-
-### 3 · Variables antes del bucle (2 min)
-
-**Pasos**
-1. Añade **Inicializar variable** `rows`, tipo Matriz, valor `[]`.
-2. Añade **Inicializar variable** `total`, tipo Flotante, valor `0`.
-3. Añade **Inicializar variable** `alerts`, tipo Entero, valor `0`.
-4. Añade otra **Enumerar filas presentes en una tabla** sobre la tabla de categorías y cámbiale el nombre a `List categories`.
-5. Comprueba que las tres están en el nivel superior del flujo, antes de cualquier bucle.
-
-**Qué decir.** "Las variables se inicializan en el nivel superior del flujo, nunca dentro de un bucle. Dentro del bucle solo las modificamos, con Incrementar o con Anexar."
-
-### 4 · El bucle y una comparación (4 min)
-
-**Pasos**
-1. Añade **Aplicar a cada uno** y en **Seleccionar una salida de los pasos anteriores** pon (expresión):
-   `outputs('List_expenses')?['body/value']`
-2. Dentro, añade **Filtrar matriz**:
-   - **Desde** (expresión): `outputs('List_categories')?['body/value']`
-   - Pasa la condición a **modo avanzado** y escribe:
-     `@equals(item()?['Category'], items('Apply_to_each')?['Category'])`
-3. Añade un **Redactar**, llámalo `Limit` y en **Entradas** pon (expresión):
-   `float(first(body('Filter_array'))?['MaxAmount'])`
-4. Añade un **Redactar**, llámalo `Amount` y en **Entradas** pon (expresión):
-   `float(items('Apply_to_each')?['Amount'])`
-5. Añade una **Condición**: a la izquierda `outputs('Amount')`, operador **es mayor que**, a la derecha `outputs('Limit')` (las dos como expresión).
-6. En la rama **Sí**, añade **Incrementar variable** `alerts` con valor `1`.
-
-**Qué decir.** "Para cada gasto, busco su categoría en la segunda tabla con Filtrar matriz, que es como un filtro sin bucle, me quedo con el límite usando first() y comparo. Si está por encima del límite, aumento el contador de alertas. Es la misma lógica que el LookUp que escribisteis en Power Apps en diciembre; cambia el lenguaje, la idea no."
-
-### 5 · Leer cada iteración (3 min)
-
-**Pasos**
-1. Haz clic en **Probar** → **Manualmente** → **Ejecutar flujo**.
-2. Abre la ejecución y despliega el bucle.
-3. Con las flechas, muévete entre iteraciones.
-4. En dos o tres gastos, enseña `Amount`, `Limit` y el resultado de la condición.
-
-**Qué decir.** "Cuando un flujo tiene un bucle, el historial de ejecuciones os deja ir iteración a iteración. Aquí está el gasto número uno: importe 85, límite 60, condición verdadera. El siguiente: importe 30, condición falsa. Si una línea del correo os parece mal, así es como averiguáis por qué."
-
-### 6 · Cierre (1 min)
-
-**Qué decir.** "En el laboratorio terminaréis este flujo con una tabla HTML y un único correo, y solo si hay algo pendiente. Mejor ningún correo que un correo vacío."
 
 ---
 
@@ -540,7 +540,7 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Deja la aplicación abierta en el estudio.
 
-**Qué decir.** "Aquel viernes de diciembre la aplicación escribía directamente en Excel, y estaba bien. Pero imaginad que enviar una solicitud también tiene que avisar al responsable, mandar un correo de confirmación y, quizá mañana, actualizar un sistema de RR. HH. Si todo eso vive en la aplicación, cada cambio obliga a volver a publicarla. Si vive en un flujo, la aplicación solo dice 'aquí tienes la solicitud' y el flujo hace el resto, con su propio historial de ejecuciones."
+**Qué decir.** "Ayer la aplicación escribía directamente en Excel, y estaba bien. Pero imaginad que enviar una solicitud también tiene que avisar al responsable, mandar un correo de confirmación y, quizá mañana, actualizar un sistema de RR. HH. Si todo eso vive en la aplicación, cada cambio obliga a volver a publicarla. Si vive en un flujo, la aplicación solo dice 'aquí tienes la solicitud' y el flujo hace el resto, con su propio historial de ejecuciones."
 
 ### 2 · Crear el flujo desde el estudio (4 min)
 
@@ -786,7 +786,54 @@ If(
 )
 ```
 
-### D2.1 · Galería y formulario construidos a mano
+### D2.1 · Anatomía de un flujo y su historial de ejecuciones
+
+**Inicializar variable `extension` (cadena) · Valor (expresión)**
+```
+toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))
+```
+
+### D2.2 · Expresiones sin miedo
+
+**List expenses · Consulta de filtro**
+```
+Status eq 'Submitted'
+```
+
+**Variables (nivel superior, antes del bucle)**
+```
+rows    → Matriz    → []
+total   → Flotante  → 0
+alerts  → Entero    → 0
+```
+
+**Filtrar matriz (dentro de Aplicar a cada uno)**
+```
+Desde:
+@{outputs('List_categories')?['body/value']}
+
+Condición (modo avanzado):
+@equals(item()?['Category'], items('Apply_to_each')?['Category'])
+```
+
+**Redactar Limit**
+```
+float(first(body('Filter_array'))?['MaxAmount'])
+```
+
+**Redactar Amount**
+```
+float(items('Apply_to_each')?['Amount'])
+```
+
+**Condición**
+```
+outputs('Amount')   es mayor que   outputs('Limit')
+```
+
+**Rama Sí →** Incrementar variable `alerts` en `1`
+
+### D3.1 · Galería y formulario construidos a mano
 
 **galRequests · Items (primera versión)**
 ```
@@ -859,7 +906,7 @@ If(
 Back()
 ```
 
-### D2.2 · Filtros, LookUp y contenedores
+### D3.2 · Filtros, LookUp y contenedores
 
 **drpCategory · Items**
 ```
@@ -936,53 +983,6 @@ If(App.Width < 700, Parent.Width, 300)
 ```
 true
 ```
-
-### D3.1 · Anatomía de un flujo y su historial de ejecuciones
-
-**Inicializar variable `extension` (cadena) · Valor (expresión)**
-```
-toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))
-```
-
-### D3.2 · Expresiones sin miedo
-
-**List expenses · Consulta de filtro**
-```
-Status eq 'Submitted'
-```
-
-**Variables (nivel superior, antes del bucle)**
-```
-rows    → Matriz    → []
-total   → Flotante  → 0
-alerts  → Entero    → 0
-```
-
-**Filtrar matriz (dentro de Aplicar a cada uno)**
-```
-Desde:
-@{outputs('List_categories')?['body/value']}
-
-Condición (modo avanzado):
-@equals(item()?['Category'], items('Apply_to_each')?['Category'])
-```
-
-**Redactar Limit**
-```
-float(first(body('Filter_array'))?['MaxAmount'])
-```
-
-**Redactar Amount**
-```
-float(items('Apply_to_each')?['Amount'])
-```
-
-**Condición**
-```
-outputs('Amount')   es mayor que   outputs('Limit')
-```
-
-**Rama Sí →** Incrementar variable `alerts` en `1`
 
 ### D4.1 · Una aprobación de principio a fin
 
