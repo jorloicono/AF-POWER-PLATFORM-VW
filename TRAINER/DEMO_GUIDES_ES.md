@@ -105,7 +105,7 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Inserta un **Contenedor horizontal**.
 2. Cámbiale el nombre a `conHeader`.
-3. Pon `Width` = `Parent.Width`, `Height` = `80` y `Fill` en azul oscuro.
+3. Pon `Width` = `Parent.Width`, `Height` = `80` y `Fill` = `RGBA(0, 32, 96, 1)`.
 4. Dentro del contenedor, inserta una **Etiqueta de texto** con el texto `"Nueva solicitud de vacaciones"` y color de texto blanco.
 5. Activa **Ancho flexible** en la etiqueta.
 6. Dentro del mismo contenedor, inserta un icono de **Información**.
@@ -176,7 +176,7 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Inserta una **Galería vertical**.
 2. Pon `Items` = `Requests`.
-3. En la plantilla, configura el título y el subtítulo con `ThisItem` (por ejemplo `ThisItem.Reason` y `ThisItem.StartDate`).
+3. En la plantilla, selecciona la etiqueta del título y pon en `Text`: `ThisItem.Reason`. Selecciona la del subtítulo y pon en `Text`: `ThisItem.StartDate`.
 4. Cambia `Items` por:
    `SortByColumns(Filter(Requests, Requester = User().Email), "StartDate", SortOrder.Descending)`
 5. Señala el triángulo amarillo de advertencia y pasa el ratón por encima para leer el mensaje de delegación.
@@ -196,12 +196,15 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 4 · El formulario (4 min)
 
 **Pasos**
-1. Crea una pantalla nueva (por ejemplo `scrForm`).
+1. Crea una pantalla nueva y llámala `scrForm`.
 2. Inserta un **Formulario de edición** y llámalo `frmRequest`.
 3. Pon `DataSource` = `Requests` e `Item` = `galRequests.Selected`.
 4. Selecciona la tarjeta del campo `Type` y desbloquéala (**Desbloquear para cambiar propiedades**).
-5. Borra la entrada de texto de la tarjeta e inserta en su lugar un **Desplegable** llamado `drpType` con los mismos elementos que en D1.2.
+5. Borra la entrada de texto de la tarjeta e inserta en su lugar un **Desplegable**. Llámalo `drpType` y pon:
+   - `Items`: `["Vacation", "Personal", "Training"]`
+   - `Default`: `Parent.Default`
 6. En la propiedad `Update` de la tarjeta escribe `drpType.Selected.Value`.
+7. Si la tarjeta muestra un error rojo, es porque alguna propiedad apuntaba al control que has borrado (normalmente `DataCardValue…`). Ábrela y cámbiala por `drpType`.
 
 **Qué decir.** "Un formulario muestra un solo registro. ¿Cuál? El que tenga en su propiedad Item, y aquí le digo: el que el usuario ha seleccionado en la galería. Esa única línea es el enlace entre las dos pantallas. Ahora bien, Excel me da todas las columnas como texto, así que el formulario me pone cuadros de texto. Yo quiero un desplegable para el tipo, así que desbloqueo la tarjeta, sustituyo el control y le digo a la tarjeta qué tiene que guardar con su propiedad Update. Una tarjeta es una cajita con dos trabajos: mostrar un valor, con Default, y guardar un valor, con Update."
 
@@ -211,7 +214,22 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 1. En la pantalla del formulario, inserta un icono de **Marca de verificación** con `OnSelect` = `SubmitForm(frmRequest)`.
 2. En la galería, pon `OnSelect` = `EditForm(frmRequest); Navigate(scrForm)`.
 3. En la pantalla de la galería, inserta un icono **Más** con `OnSelect` = `NewForm(frmRequest); Navigate(scrForm)`.
-4. En el formulario, en `OnSuccess`, escribe el `Patch` que pone `RequestId` y `Status` sobre `Self.LastSubmit` (con `Status` = `"Pending"`).
+4. Selecciona `frmRequest` y en `OnSuccess` escribe:
+   ```
+   If(
+       IsBlank(Self.LastSubmit.RequestId),
+       Patch(
+           Requests,
+           Self.LastSubmit,
+           {
+               RequestId: "VR-" & Text(Now(), "yyyymmddhhmmss"),
+               Requester: User().Email,
+               Status: "Pending"
+           }
+       )
+   );
+   Back()
+   ```
 5. Reproduce la app y crea una solicitud nueva.
 6. Abre el libro de Excel y enseña la fila nueva con su ID, su estado y tu correo.
 
@@ -236,12 +254,23 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 1 · Filtros combinados (4 min)
 
 **Pasos**
-1. Selecciona la galería y abre su propiedad `Items`.
-2. Escribe la fórmula con `With`, que llama `base` a la tabla filtrada.
-3. Dentro, enseña las dos condiciones de `Filter` con la opción `"All"` (por ejemplo `drpCategory.Selected.Value = "All" || Category = drpCategory.Selected.Value`).
-4. Añade el `Search` sobre la descripción.
-5. Escribe la fórmula en varias líneas (Mayús+Intro) para que se lea bien.
-6. Cambia los filtros en modo reproducción para enseñar que funcionan juntos.
+1. Comprueba los `Items` de los desplegables:
+   - `drpCategory`: `Ungroup(Table({Items: ["All"]}, {Items: Distinct(Categories, Category)}), Items)`
+   - `drpStatus`: `["All", "Submitted", "Approved", "Rejected"]`
+2. Selecciona la galería `galExpenses` y en `Items` escribe, en varias líneas (Mayús+Intro):
+   ```
+   With(
+       {
+           base: Filter(
+               Expenses,
+               (drpCategory.Selected.Value = "All" || Category = drpCategory.Selected.Value) &&
+               (drpStatus.Selected.Value = "All" || Status = drpStatus.Selected.Value)
+           )
+       },
+       Search(base, txtSearch.Text, "Description")
+   )
+   ```
+3. Cambia los filtros en modo reproducción para enseñar que funcionan juntos.
 
 **Qué decir.** "Los usuarios casi nunca filtran por una sola cosa. Quieren esta categoría, este estado y una palabra en la descripción. El truco para el 'Todos' es este: la condición es verdadera si el desplegable dice All, o si la columna coincide. La doble barra significa 'o'. Y uso With para ponerle un nombre, base, a la tabla filtrada, y así el resto de la fórmula se puede leer. Las fórmulas largas no son un problema si se pueden leer; escribidlas en varias líneas, así."
 
@@ -251,8 +280,17 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 1. En la plantilla de la galería, inserta una etiqueta.
 2. En su propiedad `Text` escribe:
    `If(Value(ThisItem.Amount, "en-US") > LookUp(Categories, Category = ThisItem.Category, Value(MaxAmount, "en-US")), "Above limit", "Within policy")`
-3. En su propiedad `Color`, pon rojo si supera el límite y verde si no.
-4. Explica (sin necesidad de construirlo entero) que, para un interruptor que muestre solo los gastos por encima del límite, el mismo `LookUp` iría dentro del `Filter` usando `As` para nombrar el gasto.
+3. En su propiedad `Color` escribe:
+   `If(Value(ThisItem.Amount, "en-US") > LookUp(Categories, Category = ThisItem.Category, Value(MaxAmount, "en-US")), Color.Red, Color.Green)`
+4. Explícalo sin construirlo entero: para un interruptor `tglOverLimit` que muestre solo los gastos por encima del límite, el `Items` sería este (enséñalo en pantalla o en la pizarra):
+   ```
+   Filter(
+       Expenses As e,
+       !tglOverLimit.Value ||
+       Value(e.Amount, "en-US") >
+           LookUp(Categories, Category = e.Category, Value(MaxAmount, "en-US"))
+   )
+   ```
 
 **Qué decir.** "Cada categoría tiene un importe máximo en otra tabla. LookUp va a esa tabla y trae un solo valor: el límite de la categoría de este gasto. Filter devuelve muchas filas, LookUp devuelve una. Ahora cada gasto nos dice si supera la política o no. Y si quiero un interruptor que muestre solo los que superan el límite, necesito el mismo LookUp dentro del Filter, y ahí uso As para ponerle nombre al gasto. Si no, dentro del LookUp, 'Category' sería ambiguo: ¿es la categoría del gasto o la de la tabla de categorías?"
 
@@ -271,7 +309,7 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Selecciona el contenedor de filtros y pon en `Width`:
    `If(App.Width < 700, Parent.Width, 300)`
-2. Selecciona el contenedor del cuerpo y activa **Ajustar** (Wrap).
+2. Selecciona el contenedor del cuerpo y pon `LayoutWrap` = `true` (en el panel es **Ajustar**).
 3. Reproduce la app con la ventana del navegador ancha.
 4. Estrecha la ventana poco a poco hasta tamaño móvil y enseña cómo los filtros saltan encima de la lista.
 5. Vuelve a ensancharla.
@@ -379,22 +417,29 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 3 · Variables antes del bucle (2 min)
 
 **Pasos**
-1. Añade **Inicializar variable** `rows`, tipo Matriz.
-2. Añade **Inicializar variable** `total`, tipo Flotante.
-3. Añade **Inicializar variable** `alerts`, tipo Entero.
-4. Comprueba que las tres están en el nivel superior del flujo, antes de cualquier bucle.
+1. Añade **Inicializar variable** `rows`, tipo Matriz, valor `[]`.
+2. Añade **Inicializar variable** `total`, tipo Flotante, valor `0`.
+3. Añade **Inicializar variable** `alerts`, tipo Entero, valor `0`.
+4. Añade otra **Enumerar filas presentes en una tabla** sobre la tabla de categorías y cámbiale el nombre a `List categories`.
+5. Comprueba que las tres están en el nivel superior del flujo, antes de cualquier bucle.
 
 **Qué decir.** "Las variables se inicializan en el nivel superior del flujo, nunca dentro de un bucle. Dentro del bucle solo las modificamos, con Incrementar o con Anexar."
 
 ### 4 · El bucle y una comparación (4 min)
 
 **Pasos**
-1. Añade **Aplicar a cada uno** sobre la salida de `List expenses`.
-2. Dentro, añade **Filtrar matriz** sobre la tabla de categorías, buscando la categoría del gasto actual.
-3. Añade un **Redactar** `Limit` con el límite, usando `first()` sobre el resultado del filtro.
-4. Añade un **Redactar** `Amount` con el importe del gasto.
-5. Añade una **Condición**: `Amount` es mayor que `Limit`.
-6. En la rama **Sí**, añade **Incrementar variable** `alerts` en 1.
+1. Añade **Aplicar a cada uno** y en **Seleccionar una salida de los pasos anteriores** pon (expresión):
+   `outputs('List_expenses')?['body/value']`
+2. Dentro, añade **Filtrar matriz**:
+   - **Desde** (expresión): `outputs('List_categories')?['body/value']`
+   - Pasa la condición a **modo avanzado** y escribe:
+     `@equals(item()?['Category'], items('Apply_to_each')?['Category'])`
+3. Añade un **Redactar**, llámalo `Limit` y en **Entradas** pon (expresión):
+   `float(first(body('Filter_array'))?['MaxAmount'])`
+4. Añade un **Redactar**, llámalo `Amount` y en **Entradas** pon (expresión):
+   `float(items('Apply_to_each')?['Amount'])`
+5. Añade una **Condición**: a la izquierda `outputs('Amount')`, operador **es mayor que**, a la derecha `outputs('Limit')` (las dos como expresión).
+6. En la rama **Sí**, añade **Incrementar variable** `alerts` con valor `1`.
 
 **Qué decir.** "Para cada gasto, busco su categoría en la segunda tabla con Filtrar matriz, que es como un filtro sin bucle, me quedo con el límite usando first() y comparo. Si está por encima del límite, aumento el contador de alertas. Es la misma lógica que el LookUp que escribisteis en Power Apps en diciembre; cambia el lenguaje, la idea no."
 
@@ -436,10 +481,16 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Añade la acción **Iniciar y esperar una aprobación**.
 2. En el tipo, elige **Aprobar/rechazar: primero en responder**.
-3. En **Título**, incluye el nombre del archivo con contenido dinámico.
+3. En **Título** pon (expresión):
+   `concat('Aprobar: ', outputs('Get_file_properties')?['body/{FilenameWithExtension}'])`
 4. En **Asignado a**, pon tu correo.
-5. En **Detalles**, escribe en Markdown quién ha subido el archivo.
-6. En **Vínculo del elemento**, pon **Vínculo al elemento**.
+5. En **Detalles** pega:
+   ```
+   **Subido por:** @{outputs('Get_file_properties')?['body/Author/DisplayName']}
+
+   **Archivo:** @{outputs('Get_file_properties')?['body/{FilenameWithExtension}']}
+   ```
+6. En **Vínculo del elemento** pon `@{outputs('Get_file_properties')?['body/{Link}']}` y en **Descripción del vínculo del elemento**: `Abrir documento`.
 
 **Qué decir.** "La acción clave es Iniciar y esperar una aprobación. Elijo el tipo: primero en responder, así que con un aprobador basta. El título incluye el nombre del archivo, los detalles le dicen al aprobador quién lo ha subido, y el vínculo del elemento pone en la aprobación un botón que abre el documento. Eso es importante: el aprobador nunca debería tener que ir a buscar el archivo."
 
@@ -457,11 +508,15 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 4 · Actuar según el resultado (4 min)
 
 **Pasos**
-1. Añade una **Condición**: `Outcome` es igual a `Approve`.
-2. En la rama **Sí**, añade **Mover archivo** a la carpeta `Approved demo`.
-3. Añade **Publicar mensaje en un chat o canal** de Teams para el autor.
-4. En el mensaje, incluye el nombre del aprobador y sus comentarios con la expresión:
-   `first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments']`
+1. Añade una **Condición**: a la izquierda (expresión) `outputs('Start_and_wait_for_an_approval')?['body/outcome']`, operador **es igual a**, a la derecha `Approve`.
+2. En la rama **Sí**, añade **Mover archivo**: archivo = `@{outputs('Get_file_properties')?['body/{FullPath}']}`, carpeta de destino = `Approved demo`.
+3. Añade **Publicar mensaje en un chat o canal** de Teams: publicar como **Flow bot**, en **Chat con el bot de Flow**, destinatario = `@{outputs('Get_file_properties')?['body/Author/Email']}`.
+4. En el mensaje pega:
+   ```
+   Tu archivo @{outputs('Get_file_properties')?['body/{FilenameWithExtension}']} ha sido aprobado por @{first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['responder/displayName']}.
+
+   Comentarios: @{first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments']}
+   ```
 5. Abre la ejecución y enseña el archivo movido y el mensaje en Teams.
 
 **Qué decir.** "Después de la decisión, una condición sobre el resultado. Si se aprueba, el archivo se mueve a Approved y el autor recibe un mensaje en Teams con el nombre del aprobador y sus comentarios. Y fijaos en este first() de la expresión. Una aprobación puede tener varios aprobadores, así que sus respuestas vienen como una lista. Con first() me quedo con la única que hay, y evito que Power Automate me meta un bucle por su cuenta."
@@ -493,19 +548,27 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 1. En el estudio, abre el panel de **Power Automate**.
 2. Haz clic en **Crear nuevo flujo** → **Crear desde cero**.
 3. Comprueba que el desencadenador es **Cuando Power Apps llama a un flujo (V2)**.
-4. Añade seis entradas, todas de texto salvo `Days` (número): `Reason`, `Type`, `StartDate`, `EndDate`, `Days`, `Manager`.
+4. Añade seis entradas, en este orden, todas de **Texto** salvo `Days` (**Número**): `Reason`, `Type`, `StartDate`, `EndDate`, `Days`, `Manager`.
 
 **Qué decir.** "Creo el flujo desde dentro de la aplicación, así ya queda vinculado. El desencadenador es 'Cuando Power Apps llama a un flujo', versión dos. Aquí declaro los parámetros que espera el flujo, cada uno con un nombre y un tipo. Seis entradas. Este es el contrato entre la aplicación y el flujo."
 
 ### 3 · Lo que hace el flujo (3 min)
 
 **Pasos**
-1. Añade un **Redactar** que construya el `RequestId`.
-2. Añade **Agregar una fila a una tabla** usando las entradas del desencadenador.
-3. En `Requester`, usa la expresión: `triggerOutputs()?['headers/x-ms-user-email']`
-4. Añade **Publicar mensaje en un chat o canal** dirigido al `Manager`.
-5. Añade **Enviar un correo electrónico (V2)** al solicitante.
-6. Guarda el flujo.
+1. Añade un **Redactar**, llámalo `RequestId` y en **Entradas** pon (expresión):
+   `concat('VR-', formatDateTime(utcNow(), 'yyyyMMddHHmmss'))`
+2. Añade **Agregar una fila a una tabla** sobre `Requests` y rellena:
+   - `RequestId`: `@{outputs('RequestId')}`
+   - `Requester` (expresión): `triggerOutputs()?['headers/x-ms-user-email']`
+   - `Reason`, `Type`, `StartDate`, `EndDate`, `Days`, `Manager`: la entrada del mismo nombre desde el contenido dinámico del desencadenador
+   - `Status`: `Pending`
+3. Añade **Publicar mensaje en un chat o canal**: publicar como **Flow bot**, en **Chat con el bot de Flow**, destinatario = la entrada `Manager`, mensaje:
+   ```
+   Nueva solicitud @{outputs('RequestId')} de @{triggerOutputs()?['headers/x-ms-user-email']}: @{triggerBody()?['text_1']} del @{triggerBody()?['text_2']} al @{triggerBody()?['text_3']}.
+   ```
+   (si las claves `text_…` no te cuadran, inserta las entradas desde el contenido dinámico)
+4. Añade **Enviar un correo electrónico (V2)**: Para = `@{triggerOutputs()?['headers/x-ms-user-email']}`, Asunto = `Solicitud @{outputs('RequestId')} recibida`, Cuerpo = `Hemos recibido tu solicitud. Tu responsable la revisará en breve.`
+5. Guarda el flujo.
 
 **Qué decir.** "El flujo construye el ID, añade la fila, avisa al responsable en Teams y confirma al empleado por correo. Y aquí un detalle de seguridad: ¿quién es el solicitante? No se lo pregunto a la aplicación. El desencadenador ya me dice quién ha llamado al flujo, en esta cabecera. Si la aplicación enviara el solicitante como parámetro, un usuario espabilado podría mandar la dirección de otra persona."
 
@@ -514,8 +577,19 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Selecciona `btnSend` y abre su `OnSelect`.
 2. Empieza a escribir el nombre del flujo y deja que IntelliSense lo complete.
-3. Completa la llamada:
-   `'Submitvacationrequest-...'.Run(txtReason.Text, drpType.Selected.Value, Text(dtpStart.SelectedDate, "yyyy-mm-dd"), ...)`
+3. Completa la llamada (el nombre del flujo, el que te ponga IntelliSense):
+   ```
+   'Submitvacationrequest-...'.Run(
+       txtReason.Text,
+       drpType.Selected.Value,
+       Text(dtpStart.SelectedDate, "yyyy-mm-dd"),
+       Text(dtpEnd.SelectedDate, "yyyy-mm-dd"),
+       DateDiff(dtpStart.SelectedDate, dtpEnd.SelectedDate, TimeUnit.Days) + 1,
+       txtManager.Text
+   );
+   Notify("Solicitud enviada", NotificationType.Success);
+   Reset(txtReason)
+   ```
 4. Reproduce la app y envía una solicitud.
 5. Enseña el mensaje de Teams, el correo y la fila nueva en Excel.
 
@@ -559,10 +633,20 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 
 **Pasos**
 1. Después de `Try`, añade **Responder a una aplicación o flujo de Power**.
-2. Define tres salidas de texto: `status`, `pdfurl` y `message`.
+2. Define tres salidas de **Texto**:
+   - `status`: `ok`
+   - `pdfurl`: `@{outputs('Create_share_link')?['body/link/webUrl']}`
+   - `message`: `Certificado generado`
 3. Guarda el flujo.
-4. En la aplicación, pon en el `OnSelect` del botón:
-   `Set(gblResult, ...Run(ThisItem.RequestId))` y después `If(gblResult.status = "ok", Launch(gblResult.pdfurl), Notify(...))`
+4. En la aplicación, pon en el `OnSelect` del botón (el nombre del flujo, el que te ponga IntelliSense):
+   ```
+   Set(gblResult, 'GenerateCertificatePDF'.Run(ThisItem.RequestId));
+   If(
+       gblResult.status = "ok",
+       Launch(gblResult.pdfurl),
+       Notify(gblResult.message, NotificationType.Error)
+   )
+   ```
 5. Reproduce la app, pulsa el botón y enseña el certificado que se abre.
 
 **Qué decir.** "Con esta acción, Responder, el flujo le contesta a la aplicación. Defino tres salidas: un estado, el enlace y un mensaje. En el lado de la aplicación, Run ahora devuelve un registro; lo guardo en una variable y, si el estado es ok, abro el enlace. La aplicación espera la respuesta hasta dos minutos. Vamos a probar… y aquí está el certificado."
@@ -572,9 +656,18 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 **Pasos**
 1. Añade un ámbito `Catch` después de `Try`.
 2. En `Catch`, abre **Configurar ejecución después de** y marca solo **ha fallado** y **ha agotado el tiempo de espera**.
-3. Dentro de `Catch`, añade **Filtrar matriz** sobre `result('Try')` para encontrar la acción que ha fallado.
-4. Añade una fila de registro en Excel con el error.
-5. Añade **Responder a una aplicación o flujo de Power** con `status` = `error` y un mensaje amable.
+3. Dentro de `Catch`, añade **Filtrar matriz**:
+   - **Desde** (expresión): `result('Try')`
+   - Condición en **modo avanzado**: `@equals(item()?['status'], 'Failed')`
+4. Añade **Agregar una fila a una tabla** en la tabla de registro y rellena:
+   - `Timestamp`: `@{utcNow()}`
+   - `RequestId`: `@{triggerBody()?['text']}`
+   - `FailedAction`: `@{first(body('Filter_array'))?['name']}`
+   - `Error`: `@{first(body('Filter_array'))?['error']?['message']}`
+5. Añade **Responder a una aplicación o flujo de Power** con:
+   - `status`: `error`
+   - `pdfurl`: (vacío)
+   - `message`: `No hemos podido crear el certificado. Inténtalo de nuevo más tarde.`
 6. Añade **Terminar** con estado **Con errores**.
 7. Rompe a propósito **Obtener una fila** (pon una columna clave incorrecta) y guarda.
 8. Lanza el botón desde la aplicación y enseña: el mensaje amable, la fila del registro y la ejecución en rojo.
@@ -585,7 +678,25 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 5 · El segundo nivel, IfError (2 min)
 
 **Pasos**
-1. En la aplicación, envuelve el `Run` en `IfError` con un registro alternativo (por ejemplo, `status` = `"error"` y un mensaje).
+1. En la aplicación, cambia el `OnSelect` del botón por:
+   ```
+   Set(
+       gblResult,
+       IfError(
+           'GenerateCertificatePDF'.Run(ThisItem.RequestId),
+           {
+               status: "error",
+               pdfurl: "",
+               message: "No se ha podido contactar con el servicio. Inténtalo más tarde."
+           }
+       )
+   );
+   If(
+       gblResult.status = "ok",
+       Launch(gblResult.pdfurl),
+       Notify(gblResult.message, NotificationType.Error)
+   )
+   ```
 2. En Power Automate, desactiva el flujo.
 3. Pulsa el botón en la aplicación y enseña el mensaje.
 4. Vuelve a activar el flujo.
