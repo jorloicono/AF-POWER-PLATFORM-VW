@@ -15,6 +15,8 @@ Solo para el formador. Una guía por demo, en el orden del curso. Cada demo dura
 | D5.1 | 5 · 3 feb | Try, Catch y Responder | L5.1 |
 | D5.2 | 5 · 3 feb | Publicar, compartir y supervisar (extra, no está en el deck) | L5.2 |
 
+Todo el código de las demos, listo para copiar y pegar, está en el [apéndice al final](#apéndice--código-para-copiar).
+
 ## Consejos generales
 
 - Pon el zoom del navegador al 125 % para que la última fila pueda leer la barra de fórmulas.
@@ -631,3 +633,386 @@ Solo para el formador. Una guía por demo, en el orden del curso. Cada demo dura
 3. Señala una llamada a datos, su duración y el número de filas que ha devuelto.
 
 **Qué decir.** "Por último, cuando un usuario os diga que la aplicación va lenta, abrid Monitor. Aquí aparece cada llamada a los datos, con lo que ha tardado y lo que ha devuelto. La mayoría de las veces la lentitud es una llamada grande a los datos que podéis filtrar o guardar en caché."
+
+---
+
+## Apéndice · Código para copiar
+
+Todo el código de las demos, ordenado por control y propiedad, listo para pegar. Sintaxis por defecto: coma entre argumentos y `;` para encadenar. Si el entorno usa la configuración regional española, cambia `,` por `;` y `;` por `;;`.
+
+> Las expresiones de Power Automate usan los nombres internos que crea la interfaz en inglés (`Get_file_metadata`, `Apply_to_each`, `Filter_array`…). Si cambias el nombre de una acción o tienes la interfaz en español, usa el nombre de tu flujo con guiones bajos en lugar de espacios.
+
+### D1.2 · Construir una pantalla a mano
+
+**conHeader**
+```
+Width:  Parent.Width
+Height: 80
+Fill:   RGBA(0, 32, 96, 1)
+```
+
+**drpType · Items**
+```
+["Vacation", "Personal", "Training"]
+```
+
+**lblDays · Text**
+```
+"Days: " & (DateDiff(dtpStart.SelectedDate, dtpEnd.SelectedDate, TimeUnit.Days) + 1)
+```
+
+**lblDays · Color**
+```
+If(dtpEnd.SelectedDate < dtpStart.SelectedDate, Color.Red, Color.Black)
+```
+
+**Botón · DisplayMode**
+```
+If(
+    IsBlank(txtReason.Text) || dtpEnd.SelectedDate < dtpStart.SelectedDate,
+    DisplayMode.Disabled,
+    DisplayMode.Edit
+)
+```
+
+### D2.1 · Galería y formulario construidos a mano
+
+**galRequests · Items (primera versión)**
+```
+Requests
+```
+
+**galRequests · Items (filtrada y ordenada)**
+```
+SortByColumns(
+    Filter(Requests, Requester = User().Email),
+    "StartDate",
+    SortOrder.Descending
+)
+```
+
+**Plantilla de la galería · título y subtítulo (Text)**
+```
+ThisItem.Reason
+```
+```
+ThisItem.StartDate
+```
+
+**frmRequest**
+```
+DataSource: Requests
+Item:       galRequests.Selected
+```
+
+**drpType dentro de la tarjeta Type**
+```
+Items:   ["Vacation", "Personal", "Training"]
+Default: Parent.Default
+```
+
+**Tarjeta Type · Update**
+```
+drpType.Selected.Value
+```
+
+**Icono de verificación · OnSelect**
+```
+SubmitForm(frmRequest)
+```
+
+**galRequests · OnSelect**
+```
+EditForm(frmRequest); Navigate(scrForm)
+```
+
+**Icono Más · OnSelect**
+```
+NewForm(frmRequest); Navigate(scrForm)
+```
+
+**frmRequest · OnSuccess**
+```
+If(
+    IsBlank(Self.LastSubmit.RequestId),
+    Patch(
+        Requests,
+        Self.LastSubmit,
+        {
+            RequestId: "VR-" & Text(Now(), "yyyymmddhhmmss"),
+            Requester: User().Email,
+            Status: "Pending"
+        }
+    )
+);
+Back()
+```
+
+### D2.2 · Filtros, LookUp y contenedores
+
+**drpCategory · Items**
+```
+Ungroup(
+    Table(
+        {Items: ["All"]},
+        {Items: Distinct(Categories, Category)}
+    ),
+    Items
+)
+```
+
+**drpStatus · Items**
+```
+["All", "Submitted", "Approved", "Rejected"]
+```
+
+**galExpenses · Items**
+```
+With(
+    {
+        base: Filter(
+            Expenses,
+            (drpCategory.Selected.Value = "All" || Category = drpCategory.Selected.Value) &&
+            (drpStatus.Selected.Value = "All" || Status = drpStatus.Selected.Value)
+        )
+    },
+    Search(base, txtSearch.Text, "Description")
+)
+```
+
+**Etiqueta de política (plantilla) · Text**
+```
+If(
+    Value(ThisItem.Amount, "en-US") >
+        LookUp(Categories, Category = ThisItem.Category, Value(MaxAmount, "en-US")),
+    "Above limit",
+    "Within policy"
+)
+```
+
+**Etiqueta de política · Color**
+```
+If(
+    Value(ThisItem.Amount, "en-US") >
+        LookUp(Categories, Category = ThisItem.Category, Value(MaxAmount, "en-US")),
+    Color.Red,
+    Color.Green
+)
+```
+
+**Opcional · interruptor «solo por encima del límite» (con As)**
+```
+Filter(
+    Expenses As e,
+    !tglOverLimit.Value ||
+    Value(e.Amount, "en-US") >
+        LookUp(Categories, Category = e.Category, Value(MaxAmount, "en-US"))
+)
+```
+
+**Etiqueta de totales · Text**
+```
+CountRows(galExpenses.AllItems) & " claims · " &
+Text(Sum(galExpenses.AllItems, Value(Amount, "en-US")), "#,##0.00 €")
+```
+
+**Contenedor de filtros · Width**
+```
+If(App.Width < 700, Parent.Width, 300)
+```
+
+**Contenedor del cuerpo · LayoutWrap**
+```
+true
+```
+
+### D3.1 · Anatomía de un flujo y su historial de ejecuciones
+
+**Inicializar variable `extension` (cadena) · Valor (expresión)**
+```
+toLower(last(split(outputs('Get_file_metadata')?['body/Name'], '.')))
+```
+
+### D3.2 · Expresiones sin miedo
+
+**List expenses · Consulta de filtro**
+```
+Status eq 'Submitted'
+```
+
+**Variables (nivel superior, antes del bucle)**
+```
+rows    → Matriz    → []
+total   → Flotante  → 0
+alerts  → Entero    → 0
+```
+
+**Filtrar matriz (dentro de Aplicar a cada uno)**
+```
+Desde:
+@{outputs('List_categories')?['body/value']}
+
+Condición (modo avanzado):
+@equals(item()?['Category'], items('Apply_to_each')?['Category'])
+```
+
+**Redactar Limit**
+```
+float(first(body('Filter_array'))?['MaxAmount'])
+```
+
+**Redactar Amount**
+```
+float(items('Apply_to_each')?['Amount'])
+```
+
+**Condición**
+```
+outputs('Amount')   es mayor que   outputs('Limit')
+```
+
+**Rama Sí →** Incrementar variable `alerts` en `1`
+
+### D4.1 · Una aprobación de principio a fin
+
+**Título de la aprobación**
+```
+concat('Aprobar: ', outputs('Get_file_properties')?['body/{FilenameWithExtension}'])
+```
+
+**Detalles (Markdown)**
+```
+**Subido por:** @{outputs('Get_file_properties')?['body/Author/DisplayName']}
+
+**Archivo:** @{outputs('Get_file_properties')?['body/{FilenameWithExtension}']}
+```
+
+**Vínculo del elemento**
+```
+@{outputs('Get_file_properties')?['body/{Link}']}
+```
+
+**Condición**
+```
+outputs('Start_and_wait_for_an_approval')?['body/outcome']   es igual a   Approve
+```
+
+**Nombre del aprobador**
+```
+first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['responder/displayName']
+```
+
+**Comentarios del aprobador**
+```
+first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments']
+```
+
+**Mensaje de Teams al autor**
+```
+Tu archivo @{outputs('Get_file_properties')?['body/{FilenameWithExtension}']} ha sido aprobado por @{first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['responder/displayName']}.
+
+Comentarios: @{first(outputs('Start_and_wait_for_an_approval')?['body/responses'])?['comments']}
+```
+
+### D4.2 · De un botón a un flujo
+
+**Redactar RequestId**
+```
+concat('VR-', formatDateTime(utcNow(), 'yyyyMMddHHmmss'))
+```
+
+**Agregar una fila · Requester**
+```
+triggerOutputs()?['headers/x-ms-user-email']
+```
+
+**btnSend · OnSelect** (deja que IntelliSense ponga el nombre real del flujo)
+```
+'Submitvacationrequest-...'.Run(
+    txtReason.Text,
+    drpType.Selected.Value,
+    Text(dtpStart.SelectedDate, "yyyy-mm-dd"),
+    Text(dtpEnd.SelectedDate, "yyyy-mm-dd"),
+    DateDiff(dtpStart.SelectedDate, dtpEnd.SelectedDate, TimeUnit.Days) + 1,
+    txtManager.Text
+);
+Notify("Solicitud enviada", NotificationType.Success);
+Reset(txtReason)
+```
+
+### D5.1 · Try, Catch y Responder
+
+**Redactar HTML (dentro de Try)**
+```
+<html><body style="font-family:Segoe UI,Arial;padding:40px">
+<h1>Certificado de vacaciones</h1>
+<p><b>ID:</b> @{outputs('Get_a_row')?['body/RequestId']}</p>
+<p><b>Solicitante:</b> @{outputs('Get_a_row')?['body/Requester']}</p>
+<p><b>Tipo:</b> @{outputs('Get_a_row')?['body/Type']}</p>
+<p><b>Desde:</b> @{outputs('Get_a_row')?['body/StartDate']} &nbsp; <b>Hasta:</b> @{outputs('Get_a_row')?['body/EndDate']}</p>
+<p><b>Días:</b> @{outputs('Get_a_row')?['body/Days']}</p>
+<p><b>Estado:</b> @{outputs('Get_a_row')?['body/Status']}</p>
+<p style="color:#888">Generado el @{formatDateTime(utcNow(), 'dd/MM/yyyy HH:mm')}</p>
+</body></html>
+```
+
+**Nombres de archivo** (si `text` no cuadra, elige la entrada desde el contenido dinámico)
+```
+concat('cert_', triggerBody()?['text'], '.html')
+```
+```
+concat('cert_', triggerBody()?['text'], '.pdf')
+```
+
+**Responder (rama OK, después de Try)**
+```
+status:  ok
+pdfurl:  @{outputs('Create_share_link')?['body/link/webUrl']}
+message: Certificado generado
+```
+
+**Catch · Filtrar matriz**
+```
+Desde:
+@{result('Try')}
+
+Condición (modo avanzado):
+@equals(item()?['status'], 'Failed')
+```
+
+**Catch · fila de registro en Excel**
+```
+Timestamp:    @{utcNow()}
+RequestId:    @{triggerBody()?['text']}
+FailedAction: @{first(body('Filter_array'))?['name']}
+Error:        @{first(body('Filter_array'))?['error']?['message']}
+```
+
+**Catch · Responder**
+```
+status:  error
+pdfurl:  (vacío)
+message: No hemos podido crear el certificado. Inténtalo de nuevo más tarde.
+```
+
+**Catch · Terminar →** Estado: Con errores
+
+**Botón PDF · OnSelect (con IfError incluido)** (pon el nombre real del flujo)
+```
+Set(
+    gblResult,
+    IfError(
+        'GenerateCertificatePDF'.Run(ThisItem.RequestId),
+        {
+            status: "error",
+            pdfurl: "",
+            message: "No se ha podido contactar con el servicio. Inténtalo más tarde."
+        }
+    )
+);
+If(
+    gblResult.status = "ok",
+    Launch(gblResult.pdfurl),
+    Notify(gblResult.message, NotificationType.Error)
+)
+```
