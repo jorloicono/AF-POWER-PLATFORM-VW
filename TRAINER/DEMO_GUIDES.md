@@ -1,13 +1,14 @@
 # Demo guides · Business Apps & Automation with Power Platform
 
-*Trainer use only. One guide per demo, in the order of the course. Each demo is about 15 minutes. Session 2 has three labs and two demos: L2.2 (instant flow) has no demo of its own, because it comes right after Block B (Condition and Switch) and reuses what D2.1 showed. "Show" is what you do on screen; "Say" is what you can read aloud, more or less word for word.*
+*Trainer use only. One guide per demo, in the order of the course. Each demo is about 15 minutes. Session 2 has three labs in class (L2.1, L2.2 and L2.4, with L2.3 as optional) and three demos: L2.2 (instant flow) has no demo of its own, because it comes right after Block B (Condition and Switch) and reuses what D2.1 showed; D2.3 (adaptive cards) comes right after Block C and leads into Block D and the L2.4 approvals lab. "Show" is what you do on screen; "Say" is what you can read aloud, more or less word for word.*
 
 | Demo | Session | Title | Before lab |
 |---|---|---|---|
 | D1.1 | 1 · 16 Dec | Tour of the maker portals | L1.1 |
 | D1.2 | 1 · 16 Dec | Building a screen by hand | L1.2 |
 | D2.1 | 2 · 18 Dec | Anatomy of a flow and its run history | L2.1 |
-| D2.2 | 2 · 18 Dec | Expressions without fear | L2.3 |
+| D2.2 | 2 · 18 Dec | Expressions without fear | L2.3 (optional) |
+| D2.3 | 2 · 18 Dec | Adaptive cards: ask in Teams and wait for the answer | L2.4 |
 | D3.1 | 3 · 1 Feb | Gallery and form built by hand | L3.1 |
 | D3.2 | 3 · 1 Feb | Filters, LookUp and containers | L3.2 |
 | D4.1 | 4 · 2 Feb | An approval end to end | L4.1 |
@@ -156,6 +157,88 @@ Say: "When a flow has a loop, the run history lets you move iteration by iterati
 
 **6 · Close (1 min)**
 Say: "In the lab you finish this flow with an HTML table and a single e-mail, and only if there is something pending. No e-mail is better than an empty e-mail."
+
+---
+
+## D2.3 · Adaptive cards: ask in Teams and wait for the answer
+
+**Goal.** Right after Block C. Show what an adaptive card is (a JSON that Teams renders), design it in the official designer, send it from a flow to someone in the audience, wait for their answer and use it. It sets up approvals: an approval is an adaptive card Microsoft has already built for us.
+
+**Setup.** Open `https://adaptivecards.io/designer` with **Select host app = Microsoft Teams - Light**. Have the card JSON (code at the end of this demo) on the clipboard. Ask a volunteer in the audience for their e-mail: they will get the card in Teams. Keep Teams open in another tab.
+
+**1 · What an adaptive card is (3 min).** *Show:* paste the JSON into the **Card Payload Editor**; click each element on the rendered card (`TextBlock`, `FactSet`, `Input.ChoiceSet`, `Input.Text`, `Action.Submit`); switch the host app to Outlook and back; drag in an **Image** or **Input.Date** and show the JSON change, then undo. *Say:* "An adaptive card is not an image or a Forms form: it is a JSON that describes what the card contains, and Teams, Outlook or whichever app decides how to draw it in its own style. Three kinds of pieces: elements that show things, inputs that people fill in, and actions, which are the buttons. Look at the `id` of each input, `answer` and `comment`: that is the name the answer will have in the flow. Nobody writes this JSON by hand: you design it here and copy it."
+
+**2 · Send it from a flow (4 min).** *Show:* **Create > Instant cloud flow**, `D2.3 Missing receipt card`, **Manually trigger a flow**; add **Post adaptive card and wait for a response** (Teams), rename it `Ask about receipt`; Post as **Flow bot**, Post in **Chat with Flow bot**, Recipient the volunteer; paste the JSON in **Message**; **Update message** = `Thanks, Finance has your answer.`, **Should update card** = Yes. *Say:* "Post card just sends it and carries on; Post card and wait for a response stops the flow until somebody presses the button. Updating the message replaces the card with a text, so nobody answers twice. And inside the JSON I can use dynamic content with at-braces, just like in an e-mail."
+
+**3 · Let the audience answer (3 min).** *Show:* save and test; the volunteer opens the Workflows (or Power Automate) chat in Teams; they press **Send** with nothing selected to see the required-field error; then choose **I lost it**, write a comment and send. *Say:* "The card validates the required field by itself, no logic in the flow. And our flow has been waiting all this time."
+
+**4 · Use the answer (3 min).** *Show:* open the run, click `Ask about receipt` and show `data` (`answer`, `comment`) and `responder`; add **Post message in a chat or channel** to yourself with the appendix message; run it again. *Say:* "The answer arrives in data, under the same id we gave each input. From here it is just data: a Switch, an Excel row, a message to someone else. And responder tells me who answered without asking."
+
+**5 · From card to approval (2 min).** *Show:* the card in the designer next to an empty **Start and wait for an approval**. *Say:* "This is great for open questions: surveys, confirmations, asking for missing data. But if I want a yes or no with history, reminders, several approvers and delivery by e-mail and mobile too, I do not need to design the card: that is what the Approvals connector does, and underneath it is an adaptive card Microsoft has already built. That is next, and it is your last lab."
+
+**Code to copy.**
+
+**Ask about receipt · Message (card JSON, also for the designer)**
+```json
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Missing receipt",
+      "weight": "Bolder",
+      "size": "Large",
+      "color": "Accent"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Finance cannot find the receipt for this expense. Can you help us?",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        { "title": "Expense", "value": "EXP-0001" },
+        { "title": "Description", "value": "Accommodation - Online" },
+        { "title": "Amount", "value": "255,75 €" }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "answer",
+      "label": "What happened?",
+      "isRequired": true,
+      "errorMessage": "Choose an option",
+      "style": "expanded",
+      "choices": [
+        { "title": "I will upload it today", "value": "Upload today" },
+        { "title": "I lost it", "value": "Lost" },
+        { "title": "This expense is not mine", "value": "Not mine" }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "comment",
+      "label": "Comment",
+      "placeholder": "Anything Finance should know",
+      "isMultiline": true
+    }
+  ],
+  "actions": [
+    { "type": "Action.Submit", "title": "Send" }
+  ]
+}
+```
+
+To insert data from an earlier step, replace a value with dynamic content, for example `"value": "@{outputs('Get_expense')?['body/Amount']} €"`.
+
+**Post message in a chat or channel · Message**
+```
+@{outputs('Ask_about_receipt')?['body/responder/displayName']} answered: @{outputs('Ask_about_receipt')?['body/data/answer']}. Comment: @{outputs('Ask_about_receipt')?['body/data/comment']}
+```
+
 
 ---
 

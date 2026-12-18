@@ -1,13 +1,14 @@
 # Guías de demo · Aplicaciones de negocio y automatización con Power Platform
 
-Solo para el formador. Una guía por demo, en el orden del curso. Cada demo dura unos 15 minutos. La sesión 2 tiene tres labs y dos demos: el L2.2 (flujo instantáneo) no lleva demo propia, porque va justo después del Bloque B (Condición y Switch) y reutiliza lo que enseñó la D2.1. El guion completo de la sesión 2, minuto a minuto, está en `SESION_2_GUION_ES.md`. Cada bloque tiene dos partes: **Pasos**, lo que haces en pantalla, numerado en el orden exacto; y **Qué decir**, el texto que puedes leer en voz alta casi palabra por palabra.
+Solo para el formador. Una guía por demo, en el orden del curso. Cada demo dura unos 15 minutos. La sesión 2 tiene tres labs en clase (L2.1, L2.2 y L2.4, más el L2.3 como opcional) y tres demos: el L2.2 (flujo instantáneo) no lleva demo propia, porque va justo después del Bloque B (Condición y Switch) y reutiliza lo que enseñó la D2.1; la D2.3 (tarjetas adaptables) va justo después del Bloque C y abre paso al Bloque D y al L2.4 de aprobaciones. El guion completo de la sesión 2, minuto a minuto, está en `SESION_2_GUION_ES.md`. Cada bloque tiene dos partes: **Pasos**, lo que haces en pantalla, numerado en el orden exacto; y **Qué decir**, el texto que puedes leer en voz alta casi palabra por palabra.
 
 | Demo | Sesión | Título | Antes del lab |
 |------|--------|--------|---------------|
 | D1.1 | 1 · 16 dic | Recorrido por los portales de creación | L1.1 |
 | D1.2 | 1 · 16 dic | Construir una pantalla a mano | L1.2 |
 | D2.1 | 2 · 18 dic | Anatomía de un flujo y su historial de ejecuciones | L2.1 |
-| D2.2 | 2 · 18 dic | Expresiones sin miedo | L2.3 |
+| D2.2 | 2 · 18 dic | Expresiones sin miedo | L2.3 (opcional) |
+| D2.3 | 2 · 18 dic | Tarjetas adaptables: preguntar en Teams y esperar la respuesta | L2.4 |
 | D3.1 | 3 · 1 feb | Galería y formulario construidos a mano | L3.1 |
 | D3.2 | 3 · 1 feb | Filtros, LookUp y contenedores | L3.2 |
 | D4.1 | 4 · 2 feb | Una aprobación de principio a fin | L4.1 |
@@ -286,6 +287,65 @@ Todo el código de las demos, listo para copiar y pegar, está en el [apéndice 
 ### 6 · Cierre (1 min)
 
 **Qué decir.** "En el laboratorio terminaréis este flujo con una tabla HTML y un único correo, y solo si hay algo pendiente. Mejor ningún correo que un correo vacío."
+
+---
+
+## D2.3 · Tarjetas adaptables: preguntar en Teams y esperar la respuesta
+
+**Objetivo.** Justo después del Bloque C. Enseñar qué es una tarjeta adaptable (un JSON que Teams pinta), diseñarla en el diseñador oficial, enviarla desde un flujo a una persona del público, esperar su respuesta y usar lo que ha contestado. Prepara el terreno para las aprobaciones: una aprobación es una tarjeta adaptable que Microsoft ya ha hecho por nosotros.
+
+**Preparación.**
+1. Abre en una pestaña `https://adaptivecards.io/designer` y en **Select host app** elige **Microsoft Teams - Light**.
+2. Ten el JSON de la tarjeta (apéndice, D2.3) copiado en el portapapeles o en un bloc de notas.
+3. Pide antes de empezar el correo de un voluntario del público: va a recibir la tarjeta en su Teams.
+4. Ten Teams abierto en otra pestaña con tu cuenta.
+
+### 1 · Qué es una tarjeta adaptable (3 min)
+
+**Pasos**
+1. En el diseñador, pega el JSON en el **Card Payload Editor** de abajo.
+2. Enseña arriba la tarjeta pintada y haz clic en cada elemento: el título (`TextBlock`), la tabla de datos (`FactSet`), las opciones (`Input.ChoiceSet`), el comentario (`Input.Text`) y el botón (`Action.Submit`).
+3. Cambia **Select host app** a **Outlook** y luego vuelve a Teams: la misma tarjeta se adapta al sitio donde se pinta.
+4. Arrastra un elemento nuevo (por ejemplo una **Image** o un **Input.Date**) y enseña cómo cambia el JSON de abajo; después deshazlo.
+
+**Qué decir.** "Una tarjeta adaptable no es una imagen ni un formulario de Forms: es un JSON que describe qué hay en la tarjeta, y es Teams, Outlook o la app que sea quien decide cómo pintarlo para que encaje con su estilo. Por eso se llama adaptable. Hay tres familias de piezas: elementos que muestran cosas, como textos, imágenes o esta tabla de datos; entradas, que son lo que la persona rellena; y acciones, que son los botones. Fijaos en el `id` de cada entrada, `answer` y `comment`, porque es justo el nombre con el que nos llegará la respuesta al flujo. Y nadie escribe este JSON a mano: se diseña aquí y se copia."
+
+### 2 · Enviarla desde un flujo (4 min)
+
+**Pasos**
+1. En Power Automate, **Crear** → **Flujo de nube instantáneo**, nombre `D2.3 Missing receipt card`, desencadenador **Desencadenar un flujo manualmente**.
+2. Añade **Publicar tarjeta adaptable y esperar una respuesta** (Microsoft Teams) y cámbiale el nombre a `Ask about receipt`.
+3. Publicar como **Bot de flujo**, Publicar en **Chat con bot de flujo**, Destinatario el correo del voluntario.
+4. En **Mensaje**, pega el JSON de la tarjeta.
+5. En **Actualizar mensaje** escribe `Thanks, Finance has your answer.` y en **Debe actualizar la tarjeta** elige **Sí**.
+
+**Qué decir.** "Hay dos acciones parecidas: Publicar tarjeta, que la envía y sigue, y Publicar tarjeta y esperar una respuesta, que es la que nos interesa: el flujo se queda parado hasta que alguien pulsa el botón. Pego el JSON tal cual sale del diseñador. Y esto de actualizar el mensaje es un detalle que los usuarios agradecen: cuando contestan, la tarjeta se sustituye por un texto, así no la vuelven a contestar dos veces. Un truco: en el JSON puedo meter contenido dinámico con arroba-llaves, por ejemplo el importe que venga de un Excel, igual que en un correo."
+
+### 3 · Que conteste el público (3 min)
+
+**Pasos**
+1. **Guardar** → **Probar** → **Manualmente** → **Ejecutar flujo**.
+2. Pide al voluntario que abra el chat con **Workflows** (o **Power Automate**) en Teams y lo enseñe o lo lea en voz alta.
+3. Que intente pulsar **Send** sin elegir nada: sale el error de campo obligatorio.
+4. Que elija **I lost it**, escriba un comentario y pulse **Send**. La tarjeta cambia por el texto de agradecimiento.
+
+**Qué decir.** "Le llega en su Teams, como un chat del bot. Fijaos en que la validación de obligatorio la hace la propia tarjeta, sin una línea de lógica en el flujo. Y mientras tanto, nuestro flujo lleva todo este rato esperando. Ahora contesta… y la tarjeta se actualiza."
+
+### 4 · Usar la respuesta (3 min)
+
+**Pasos**
+1. Abre la ejecución y haz clic en `Ask about receipt`: enseña en las salidas el bloque `data` con `answer` y `comment`, y `responder` con quién ha contestado.
+2. Edita el flujo y añade **Publicar mensaje en un chat o canal** (Bot de flujo, chat con bot de flujo, a ti mismo) con el mensaje del apéndice, que usa `body/data/answer`, `body/data/comment` y `body/responder/displayName`.
+3. Vuelve a ejecutarlo con el mismo voluntario (o con otro) y enseña el mensaje que te llega.
+
+**Qué decir.** "La respuesta llega aquí, en data, con el mismo nombre que le pusimos al id de cada entrada. A partir de aquí es un dato más: lo puedo meter en un Switch según lo que haya elegido, escribirlo en un Excel o mandárselo a otra persona. Fijaos también en responder: sé quién ha contestado sin preguntárselo."
+
+### 5 · De la tarjeta a la aprobación (2 min)
+
+**Pasos**
+1. Deja en pantalla la tarjeta en el diseñador y, a su lado, la acción **Iniciar y esperar una aprobación** sin rellenar.
+
+**Qué decir.** "Esto es potentísimo para preguntas libres: encuestas, confirmaciones, pedir un dato que falta. Pero si lo que quiero es un sí o un no con historial, recordatorios, varios aprobadores y que también llegue por correo y al móvil, no hace falta que diseñe la tarjeta: eso es exactamente lo que hace el conector de Aprobaciones, que por debajo es una tarjeta adaptable que Microsoft ya ha montado. Es lo que vemos ahora y lo que vais a construir en el último lab."
 
 ---
 
@@ -832,6 +892,69 @@ outputs('Amount')   es mayor que   outputs('Limit')
 ```
 
 **Rama Sí →** Incrementar variable `alerts` en `1`
+
+### D2.3 · Tarjetas adaptables: preguntar en Teams y esperar la respuesta
+
+**Ask about receipt · Mensaje (JSON de la tarjeta, también para el diseñador)**
+```json
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Missing receipt",
+      "weight": "Bolder",
+      "size": "Large",
+      "color": "Accent"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Finance cannot find the receipt for this expense. Can you help us?",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        { "title": "Expense", "value": "EXP-0001" },
+        { "title": "Description", "value": "Accommodation - Online" },
+        { "title": "Amount", "value": "255,75 €" }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "answer",
+      "label": "What happened?",
+      "isRequired": true,
+      "errorMessage": "Choose an option",
+      "style": "expanded",
+      "choices": [
+        { "title": "I will upload it today", "value": "Upload today" },
+        { "title": "I lost it", "value": "Lost" },
+        { "title": "This expense is not mine", "value": "Not mine" }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "comment",
+      "label": "Comment",
+      "placeholder": "Anything Finance should know",
+      "isMultiline": true
+    }
+  ],
+  "actions": [
+    { "type": "Action.Submit", "title": "Send" }
+  ]
+}
+```
+
+Para meter datos de un paso anterior, sustituye un valor del JSON por contenido dinámico, por ejemplo `"value": "@{outputs('Get_expense')?['body/Amount']} €"`.
+
+**Publicar mensaje en un chat o canal · Mensaje**
+```
+@{outputs('Ask_about_receipt')?['body/responder/displayName']} answered: @{outputs('Ask_about_receipt')?['body/data/answer']}. Comment: @{outputs('Ask_about_receipt')?['body/data/comment']}
+```
 
 ### D3.1 · Galería y formulario construidos a mano
 
